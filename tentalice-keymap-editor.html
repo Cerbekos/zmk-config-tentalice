@@ -710,6 +710,11 @@
         <p class="settings-group-copy">ボール操作をジェスチャーとして登録し、実行するキー操作を指定します。</p>
         <div class="gesture-settings" id="gesture-settings-form"></div>
       </section>
+      <section class="settings-group" aria-labelledby="auto-mouse-settings-heading">
+        <h3 id="auto-mouse-settings-heading">オートマウスレイヤー</h3>
+        <p class="settings-group-copy">クリックでレイヤーを維持するボタン、キー操作で解除しない位置の範囲、入力後に自動解除するまでの時間を設定します。キー位置はキーマップ上の1〜42で、範囲は両端を含みます。解除しない範囲を使わない場合は開始・終了をどちらも0にしてください。</p>
+        <div class="settings-grid" id="auto-mouse-settings-form"></div>
+      </section>
       <p class="settings-note">変更は接続中のキーボードにすぐ反映されます。再起動後も保持するには「キーボードに保存」を押してください。設定は通常の6レイヤーとは別の内部領域に保存されます。</p>
     </section>
   </main>
@@ -742,7 +747,15 @@
         { id: 18, group: "gesture", label: "1ストロークに必要な移動量", help: "矢印1つ分として数えるボールの移動量。大きくすると誤認しにくくなります。", min: 1, max: 10000, step: 1, unit: "counts", defaultValue: 50 },
         { id: 19, group: "gesture", label: "ジェスチャー終了の待ち時間", help: "最後のストローク後に実行するまでの待ち時間。0ならジェスチャーキーを離した時点で実行します。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 0 },
         { id: 20, group: "gesture", label: "次のジェスチャーまでの間隔", help: "操作が実行された後、次のジェスチャーを受け付けない時間です。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 10 },
-        { id: 21, group: "gesture", label: "途中のジェスチャーを破棄するまで", help: "ストローク間で入力が途切れた場合に、記録途中のジェスチャーを破棄します。0で無効です。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 400 }
+        { id: 21, group: "gesture", label: "途中のジェスチャーを破棄するまで", help: "ストローク間で入力が途切れた場合に、記録途中のジェスチャーを破棄します。0で無効です。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 400 },
+        { id: 26, storageIndex: 30, group: "autoMouse", label: "左クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 27, storageIndex: 31, group: "autoMouse", label: "右クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 28, storageIndex: 32, group: "autoMouse", label: "中クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 29, storageIndex: 33, group: "autoMouse", label: "追加ボタン4", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 30, storageIndex: 34, group: "autoMouse", label: "追加ボタン5", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 31, storageIndex: 35, group: "autoMouse", label: "解除しないキー位置（開始）", help: "この位置から終了位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 0 },
+        { id: 32, storageIndex: 36, group: "autoMouse", label: "解除しないキー位置（終了）", help: "開始位置からこの位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 0 },
+        { id: 33, storageIndex: 37, group: "autoMouse", label: "自動解除までの時間", help: "トラックボールや対象クリックの最後の入力から解除するまでの時間です。", min: 100, max: 60000, step: 100, unit: "ms", defaultValue: 2000 }
       ];
       const GESTURE_PATTERNS = [
         { label: "未割り当て", value: 0 },
@@ -1083,6 +1096,7 @@
         snapSettingsForm: document.getElementById("snap-settings-form"),
         gestureTimingSettingsForm: document.getElementById("gesture-timing-settings-form"),
         gestureSettingsForm: document.getElementById("gesture-settings-form"),
+        autoMouseSettingsForm: document.getElementById("auto-mouse-settings-form"),
         settingsStatus: document.getElementById("settings-status"),
         trackballAngleMarker: document.getElementById("trackball-angle-marker"),
         trackballOverlayAngle: document.getElementById("trackball-overlay-angle"),
@@ -1210,7 +1224,8 @@
         ["acceleration", elements.accelerationSettingsForm],
         ["scroll", elements.scrollSettingsForm],
         ["snap", elements.snapSettingsForm],
-        ["gesture", elements.gestureTimingSettingsForm]
+        ["gesture", elements.gestureTimingSettingsForm],
+        ["autoMouse", elements.autoMouseSettingsForm]
       ]);
 
       function buildPointingSettingsControls() {
@@ -1404,7 +1419,7 @@
         for (const setting of POINTING_SETTINGS) {
           const input = pointingSettingControls.get(setting.id);
           if (!input) continue;
-          const binding = layer?.bindings[setting.id];
+          const binding = layer?.bindings[setting.storageIndex ?? setting.id];
           input.disabled = !enabled;
           if (!device?.loaded || !binding) {
             if (setting.type === "checkbox") input.checked = setting.defaultValue !== 0;
@@ -1465,18 +1480,26 @@
         const currentMax = layer.bindings[2]?.param2;
         const currentThreshold = layer.bindings[3]?.param2;
         const currentSpeedMax = layer.bindings[4]?.param2;
+        const currentExitStart = layer.bindings[35]?.param2;
+        const currentExitEnd = layer.bindings[36]?.param2;
         if ((setting.id === 1 && value > currentMax) ||
             (setting.id === 2 && value < currentMin) ||
             (setting.id === 3 && value >= currentSpeedMax) ||
-            (setting.id === 4 && value <= currentThreshold)) {
+            (setting.id === 4 && value <= currentThreshold) ||
+            (setting.id === 31 && value > 0 && currentExitEnd > 0 &&
+              value > currentExitEnd) ||
+            (setting.id === 32 && value > 0 && currentExitStart > 0 &&
+              value < currentExitStart)) {
           setStatus(setting.id <= 2
             ? "加速の最小倍率は最大倍率以下にしてください。"
-            : "最大倍率に達する速さは、等倍になる速さより大きくしてください。", "error");
+            : setting.id <= 4
+              ? "最大倍率に達する速さは、等倍になる速さより大きくしてください。"
+              : "解除しないキー位置は開始・終了を両方0にするか、開始を終了以下にしてください。", "error");
           updatePointingSettingsControls();
           return;
         }
         try {
-          await setDeviceLayerBinding(layer, setting.id, {
+          await setDeviceLayerBinding(layer, setting.storageIndex ?? setting.id, {
             behaviorId,
             param1: setting.id,
             param2: value

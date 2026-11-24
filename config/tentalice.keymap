@@ -23,12 +23,8 @@
 
 /* トラックボール関連 */
 
-&zip_temp_layer {
-    require-prior-idle-ms = <200>; // キー入力から一定時間はAMLを発動しない
-};
-
 &mkp_input_listener {
-    input-processors = <&zip_temp_layer 4 2000>; // マウスキー入力後2秒で解除
+    input-processors = <&tentalice_auto_mouse>;
 };
 
 / {
@@ -41,7 +37,7 @@
         input-processors = <
             &tentalice_rotation
             &zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)
-            &zip_temp_layer 4 2000
+            &tentalice_auto_mouse
             &tentalice_acceleration
             &tentalice_mouse_gesture
         >;
@@ -622,8 +618,8 @@
             bindings = <
   &tentalice_setting 0 45    &tentalice_setting 1 800   &tentalice_setting 2 3000  &tentalice_setting 3 1200  &tentalice_setting 4 6000  &tentalice_setting 5 2   &tentalice_setting 6 1   &tentalice_setting 7 5   &tentalice_setting 8 8   &tentalice_setting 9 1   &tentalice_setting 10 1  &tentalice_setting 11 5
   &tentalice_setting 12 8   &tentalice_setting 13 10  &tentalice_setting 14 1500 &tentalice_setting 15 200 &tentalice_setting 16 10  &tentalice_setting 17 200 &tentalice_setting 18 50  &tentalice_setting 19 0  &tentalice_setting 20 10  &tentalice_setting 21 400 &tentalice_setting 22 1  &tentalice_setting 23 2
-  &tentalice_setting 24 3   &tentalice_setting 25 4   &kp LA(LEFT)              &kp LA(RIGHT)             &kp LC(W)                &kp LC(T)                  &trans                    &trans        &trans     &trans     &trans &trans
-  &trans &trans &trans &trans &trans &trans
+  &tentalice_setting 24 3   &tentalice_setting 25 4   &kp LA(LEFT)              &kp LA(RIGHT)             &kp LC(W)                &kp LC(T)                  &tentalice_setting 26 1   &tentalice_setting 27 1 &tentalice_setting 28 1 &tentalice_setting 29 1 &tentalice_setting 30 1 &tentalice_setting 31 0
+  &tentalice_setting 32 0   &tentalice_setting 33 2000 &trans &trans &trans &trans
             >;
         };
     };

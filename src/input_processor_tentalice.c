@@ -9,17 +9,27 @@
 #include <zephyr/device.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
 
 #include <zmk/behavior.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/events/position_state_changed.h>
 #include <zmk/keymap.h>
+#include <zmk/event_manager.h>
 
 #include <string.h>
+
+LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 bool tentalice_mouse_gesture_enabled(void);
 
 #define SETTINGS_LAYER 6
 #define GESTURE_ACTION_BASE 26
+#define AUTO_MOUSE_LAYER 4
+#define AUTO_MOUSE_IDLE_MS 200
+#define AUTO_MOUSE_MIN_TIMEOUT_MS 100
+#define AUTO_MOUSE_MAX_TIMEOUT_MS 60000
 
 enum setting_id {
     SETTING_ROTATION = 0,
@@ -48,6 +58,14 @@ enum setting_id {
     SETTING_GESTURE_RIGHT,
     SETTING_GESTURE_DOWN,
     SETTING_GESTURE_UP,
+    SETTING_AUTO_MOUSE_BUTTON_1,
+    SETTING_AUTO_MOUSE_BUTTON_2,
+    SETTING_AUTO_MOUSE_BUTTON_3,
+    SETTING_AUTO_MOUSE_BUTTON_4,
+    SETTING_AUTO_MOUSE_BUTTON_5,
+    SETTING_AUTO_MOUSE_EXCLUDED_START,
+    SETTING_AUTO_MOUSE_EXCLUDED_END,
+    SETTING_AUTO_MOUSE_TIMEOUT,
 };
 
 enum processor_mode {
@@ -55,6 +73,7 @@ enum processor_mode {
     PROCESSOR_ACCELERATION,
     PROCESSOR_SCROLL_SNAP,
     PROCESSOR_MOUSE_GESTURE,
+    PROCESSOR_AUTO_MOUSE,
 };
 
 struct processor_data {
@@ -89,15 +108,190 @@ struct processor_config {
     uint8_t mode;
 };
 
+struct auto_mouse_manager {
+    struct k_mutex lock;
+    struct k_work state_work;
+    struct k_work_delayable timeout_work;
+    uint32_t last_keypress;
+    uint32_t expires_at;
+    bool wanted_active;
+    bool owns_layer;
+};
+
+static struct auto_mouse_manager auto_mouse;
+
 static uint32_t setting_value(uint8_t id, uint32_t fallback) {
+    uint16_t binding_index = id < GESTURE_ACTION_BASE ? id : id + 4;
     const struct zmk_behavior_binding *binding =
-        zmk_keymap_get_layer_binding_at_idx(SETTINGS_LAYER, id);
+        zmk_keymap_get_layer_binding_at_idx(SETTINGS_LAYER, binding_index);
     if (!binding || !binding->behavior_dev ||
         strcmp(binding->behavior_dev, "tentalice_setting") || binding->param1 != id) {
         return fallback;
     }
     return binding->param2;
 }
+
+static void auto_mouse_schedule_state(void) {
+    int ret = k_work_submit(&auto_mouse.state_work);
+    if (ret < 0) {
+        LOG_ERR("Unable to schedule auto-mouse state (%d)", ret);
+    }
+}
+
+static void auto_mouse_state_work(struct k_work *work) {
+    ARG_UNUSED(work);
+    int ret = k_mutex_lock(&auto_mouse.lock, K_FOREVER);
+    if (ret < 0) {
+        LOG_ERR("Unable to lock auto-mouse state (%d)", ret);
+        return;
+    }
+
+    if (auto_mouse.wanted_active) {
+        if (!zmk_keymap_layer_active(AUTO_MOUSE_LAYER)) {
+            ret = zmk_keymap_layer_activate(AUTO_MOUSE_LAYER, false);
+            if (ret < 0) {
+                LOG_ERR("Unable to activate auto-mouse layer (%d)", ret);
+            } else {
+                auto_mouse.owns_layer = true;
+            }
+        }
+    } else {
+        if (auto_mouse.owns_layer && zmk_keymap_layer_active(AUTO_MOUSE_LAYER)) {
+            ret = zmk_keymap_layer_deactivate(AUTO_MOUSE_LAYER, false);
+            if (ret < 0) {
+                LOG_ERR("Unable to deactivate auto-mouse layer (%d)", ret);
+            } else {
+                auto_mouse.owns_layer = false;
+            }
+        } else {
+            auto_mouse.owns_layer = false;
+        }
+    }
+
+    k_mutex_unlock(&auto_mouse.lock);
+}
+
+static void auto_mouse_timeout_work(struct k_work *work) {
+    ARG_UNUSED(work);
+    int ret = k_mutex_lock(&auto_mouse.lock, K_FOREVER);
+    if (ret < 0) {
+        LOG_ERR("Unable to lock auto-mouse timeout (%d)", ret);
+        return;
+    }
+
+    int32_t remaining = (int32_t)(auto_mouse.expires_at - k_uptime_get_32());
+    if (auto_mouse.wanted_active && remaining > 0) {
+        ret = k_work_reschedule(&auto_mouse.timeout_work, K_MSEC(remaining));
+        if (ret < 0) {
+            LOG_ERR("Unable to reschedule auto-mouse timeout (%d)", ret);
+            auto_mouse.wanted_active = false;
+            auto_mouse_schedule_state();
+        }
+    } else if (auto_mouse.wanted_active) {
+        auto_mouse.wanted_active = false;
+        auto_mouse_schedule_state();
+    }
+    k_mutex_unlock(&auto_mouse.lock);
+}
+
+static int auto_mouse_activate(void) {
+    uint32_t now = k_uptime_get_32();
+    int ret = k_mutex_lock(&auto_mouse.lock, K_FOREVER);
+    if (ret < 0) {
+        LOG_ERR("Unable to lock auto-mouse activation (%d)", ret);
+        return ret;
+    }
+
+    if (!auto_mouse.wanted_active && auto_mouse.last_keypress &&
+        now - auto_mouse.last_keypress < AUTO_MOUSE_IDLE_MS) {
+        k_mutex_unlock(&auto_mouse.lock);
+        return 0;
+    }
+
+    uint32_t timeout = CLAMP(setting_value(SETTING_AUTO_MOUSE_TIMEOUT, 2000),
+                             AUTO_MOUSE_MIN_TIMEOUT_MS, AUTO_MOUSE_MAX_TIMEOUT_MS);
+    auto_mouse.wanted_active = true;
+    auto_mouse.expires_at = now + timeout;
+    ret = k_work_reschedule(&auto_mouse.timeout_work, K_MSEC(timeout));
+    if (ret < 0) {
+        auto_mouse.wanted_active = false;
+        k_mutex_unlock(&auto_mouse.lock);
+        LOG_ERR("Unable to schedule auto-mouse timeout (%d)", ret);
+        return ret;
+    }
+    ret = k_work_submit(&auto_mouse.state_work);
+    if (ret < 0) {
+        auto_mouse.wanted_active = false;
+        k_work_cancel_delayable(&auto_mouse.timeout_work);
+        k_mutex_unlock(&auto_mouse.lock);
+        LOG_ERR("Unable to schedule auto-mouse state (%d)", ret);
+        return ret;
+    }
+    k_mutex_unlock(&auto_mouse.lock);
+    return 0;
+}
+
+static int auto_mouse_handle_input(struct input_event *event) {
+    if (event->type == INPUT_EV_REL &&
+        (event->code == INPUT_REL_X || event->code == INPUT_REL_Y) && event->value != 0) {
+        return auto_mouse_activate();
+    }
+    if (event->type == INPUT_EV_KEY &&
+        event->code >= INPUT_BTN_0 && event->code <= INPUT_BTN_4) {
+        uint8_t setting_id =
+            SETTING_AUTO_MOUSE_BUTTON_1 + event->code - INPUT_BTN_0;
+        if (setting_value(setting_id, 1)) {
+            return auto_mouse_activate();
+        }
+    }
+    return 0;
+}
+
+static int auto_mouse_event_listener(const zmk_event_t *eh) {
+    const struct zmk_position_state_changed *position =
+        as_zmk_position_state_changed(eh);
+    if (position) {
+        if (!position->state) {
+            return ZMK_EV_EVENT_BUBBLE;
+        }
+        int ret = k_mutex_lock(&auto_mouse.lock, K_FOREVER);
+        if (ret < 0) {
+            LOG_ERR("Unable to lock auto-mouse key state (%d)", ret);
+            return ret;
+        }
+        auto_mouse.last_keypress = (uint32_t)position->timestamp;
+        uint32_t start = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_START, 0), 0, 42);
+        uint32_t end = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_END, 0), 0, 42);
+        bool position_is_excluded = start > 0 && end > 0 && start <= end &&
+                                    position->position >= start - 1 &&
+                                    position->position <= end - 1;
+        if (auto_mouse.wanted_active && !position_is_excluded) {
+            auto_mouse.wanted_active = false;
+            k_work_cancel_delayable(&auto_mouse.timeout_work);
+            auto_mouse_schedule_state();
+        }
+        k_mutex_unlock(&auto_mouse.lock);
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
+    const struct zmk_layer_state_changed *layer = as_zmk_layer_state_changed(eh);
+    if (layer && layer->layer == AUTO_MOUSE_LAYER && !layer->state) {
+        int ret = k_mutex_lock(&auto_mouse.lock, K_FOREVER);
+        if (ret < 0) {
+            LOG_ERR("Unable to lock auto-mouse layer state (%d)", ret);
+            return ret;
+        }
+        auto_mouse.wanted_active = false;
+        auto_mouse.owns_layer = false;
+        k_work_cancel_delayable(&auto_mouse.timeout_work);
+        k_mutex_unlock(&auto_mouse.lock);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(tentalice_auto_mouse, auto_mouse_event_listener);
+ZMK_SUBSCRIPTION(tentalice_auto_mouse, zmk_position_state_changed);
+ZMK_SUBSCRIPTION(tentalice_auto_mouse, zmk_layer_state_changed);
 
 static void gesture_invoke(struct processor_data *data) {
     static const uint8_t ids[] = {SETTING_GESTURE_LEFT, SETTING_GESTURE_RIGHT,
@@ -397,6 +591,11 @@ static int tentalice_handle_event(const struct device *dev, struct input_event *
     case PROCESSOR_MOUSE_GESTURE:
         gesture_collect(data, event);
         return ZMK_INPUT_PROC_CONTINUE;
+    case PROCESSOR_AUTO_MOUSE:
+    {
+        int ret = auto_mouse_handle_input(event);
+        return ret < 0 ? ret : ZMK_INPUT_PROC_CONTINUE;
+    }
     default:
         return ZMK_INPUT_PROC_CONTINUE;
     }
@@ -408,6 +607,11 @@ static int tentalice_processor_init(const struct device *dev) {
     const struct processor_config *config = dev->config;
     if (config->mode == PROCESSOR_MOUSE_GESTURE) {
         gesture_processor = data;
+    }
+    if (config->mode == PROCESSOR_AUTO_MOUSE) {
+        k_mutex_init(&auto_mouse.lock);
+        k_work_init(&auto_mouse.state_work, auto_mouse_state_work);
+        k_work_init_delayable(&auto_mouse.timeout_work, auto_mouse_timeout_work);
     }
     return 0;
 }

@@ -23,5 +23,11 @@
             #input-processor-cells = <0>;
             mode = <3>;
         };
+
+        tentalice_auto_mouse: tentalice_auto_mouse {
+            compatible = "zmk,input-processor-tentalice";
+            #input-processor-cells = <0>;
+            mode = <4>;
+        };
     };
 };

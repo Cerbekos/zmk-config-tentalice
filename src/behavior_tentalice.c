@@ -23,7 +23,7 @@ static int setting_binding(struct zmk_behavior_binding *binding,
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 static const struct behavior_parameter_value_metadata setting_ids[] = {
     {.display_name = "Setting ID", .type = BEHAVIOR_PARAMETER_VALUE_TYPE_RANGE,
-     .range = {.min = 0, .max = 25}},
+     .range = {.min = 0, .max = 33}},
 };
 static const struct behavior_parameter_value_metadata setting_values[] = {
     {.display_name = "Setting value", .type = BEHAVIOR_PARAMETER_VALUE_TYPE_RANGE,
