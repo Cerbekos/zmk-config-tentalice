@@ -616,10 +616,10 @@
         /* Studio settings storage; the editor intentionally hides this layer. */
         layer_6 {
             bindings = <
-  &tentalice_setting 0 45    &tentalice_setting 1 800   &tentalice_setting 2 3000  &tentalice_setting 3 1200  &tentalice_setting 4 6000  &tentalice_setting 5 2   &tentalice_setting 6 1   &tentalice_setting 7 5   &tentalice_setting 8 8   &tentalice_setting 9 1   &tentalice_setting 10 1  &tentalice_setting 11 5
+  &tentalice_setting 0 45    &tentalice_setting 1 800   &tentalice_setting 2 3000  &tentalice_setting 3 1200  &tentalice_setting 4 6000  &tentalice_setting 5 2   &tentalice_setting 6 1   &tentalice_setting 7 2   &tentalice_setting 8 6   &tentalice_setting 9 2   &tentalice_setting 10 1  &tentalice_setting 11 5
   &tentalice_setting 12 8   &tentalice_setting 13 10  &tentalice_setting 14 1500 &tentalice_setting 15 200 &tentalice_setting 16 10  &tentalice_setting 17 200 &tentalice_setting 18 50  &tentalice_setting 19 0  &tentalice_setting 20 10  &tentalice_setting 21 400 &tentalice_setting 22 1  &tentalice_setting 23 2
-  &tentalice_setting 24 3   &tentalice_setting 25 4   &kp LA(LEFT)              &kp LA(RIGHT)             &kp LC(W)                &kp LC(T)                  &tentalice_setting 26 1   &tentalice_setting 27 1 &tentalice_setting 28 1 &tentalice_setting 29 1 &tentalice_setting 30 1 &tentalice_setting 31 0
-  &tentalice_setting 32 0   &tentalice_setting 33 2000 &trans &trans &trans &trans
+  &tentalice_setting 24 3   &tentalice_setting 25 4   &kp LA(LEFT)              &kp LA(RIGHT)             &kp LC(W)                &kp LC(T)                  &tentalice_setting 26 1   &tentalice_setting 27 1 &tentalice_setting 28 1 &tentalice_setting 29 1 &tentalice_setting 30 1 &tentalice_setting 31 1
+  &tentalice_setting 32 30  &tentalice_setting 33 2000 &trans &trans &trans &trans
             >;
         };
     };

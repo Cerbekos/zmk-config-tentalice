@@ -260,8 +260,8 @@ static int auto_mouse_event_listener(const zmk_event_t *eh) {
             return ret;
         }
         auto_mouse.last_keypress = (uint32_t)position->timestamp;
-        uint32_t start = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_START, 0), 0, 42);
-        uint32_t end = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_END, 0), 0, 42);
+        uint32_t start = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_START, 1), 0, 42);
+        uint32_t end = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_END, 30), 0, 42);
         bool position_is_excluded = start > 0 && end > 0 && start <= end &&
                                     position->position >= start - 1 &&
                                     position->position <= end - 1;
@@ -493,10 +493,10 @@ static int handle_scroll_snap(struct processor_data *data, struct input_event *e
         event->sync = false;
         return ZMK_INPUT_PROC_STOP;
     }
-    uint32_t x_num = MAX(setting_value(SETTING_SNAP_X_NUM, 5), 1);
-    uint32_t x_den = MAX(setting_value(SETTING_SNAP_X_DEN, 8), 1);
-    uint32_t y_num = MAX(setting_value(SETTING_SNAP_Y_NUM, 8), 1);
-    uint32_t y_den = MAX(setting_value(SETTING_SNAP_Y_DEN, 5), 1);
+    uint32_t x_num = MAX(setting_value(SETTING_SNAP_X_NUM, 2), 1);
+    uint32_t x_den = MAX(setting_value(SETTING_SNAP_X_DEN, 6), 1);
+    uint32_t y_num = MAX(setting_value(SETTING_SNAP_Y_NUM, 2), 1);
+    uint32_t y_den = MAX(setting_value(SETTING_SNAP_Y_DEN, 1), 1);
     uint8_t detected_direction = 0;
     if ((uint64_t)data->snap_y * y_den > (uint64_t)data->snap_x * y_num) {
         detected_direction = 2;

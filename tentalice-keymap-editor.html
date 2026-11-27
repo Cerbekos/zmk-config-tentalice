@@ -30,9 +30,9 @@
     }
 
     .app {
-      width: min(1180px, 100%);
+      width: min(1440px, 100%);
       margin: 0 auto;
-      padding: 32px 24px 48px;
+      padding: 20px 20px 32px;
     }
 
     header, .toolbar, .section-heading, .layer-tabs {
@@ -42,7 +42,117 @@
       gap: 16px;
     }
 
-    header { margin-bottom: 24px; }
+    header { margin-bottom: 14px; }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .editor-content {
+      min-width: 0;
+    }
+
+    .editor-content [hidden] {
+      display: none !important;
+    }
+
+    .side-nav {
+      position: sticky;
+      top: 20px;
+      display: grid;
+      gap: 2px;
+      padding: 2px 0 2px 8px;
+    }
+
+    .side-nav-group-label {
+      padding: 6px 8px 4px;
+      color: #8b949e;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+    }
+
+    .side-nav-group-label:first-child {
+      padding-top: 2px;
+    }
+
+    .side-nav-divider {
+      height: 1px;
+      margin: 8px 0;
+      background: #2a313d;
+    }
+
+    .side-nav-item {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 32px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #c9d1d9;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 20px;
+      text-align: left;
+      transition: background .1s ease, color .1s ease;
+    }
+
+    .side-nav-item:hover {
+      background: rgb(177 186 196 / 10%);
+      color: #f0f6fc;
+    }
+
+    .side-nav-item:focus-visible {
+      outline: 2px solid #2f81f7;
+      outline-offset: -2px;
+    }
+
+    .side-nav-item[aria-selected="true"] {
+      background: rgb(177 186 196 / 14%);
+      color: #f0f6fc;
+      font-weight: 600;
+    }
+
+    .side-nav-item[aria-selected="true"]::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -8px;
+      width: 4px;
+      height: 24px;
+      border-radius: 6px;
+      background: #2f81f7;
+      transform: translateY(-50%);
+    }
+
+    .side-nav-icon {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      color: #8b949e;
+    }
+
+    .side-nav-item:hover .side-nav-icon,
+    .side-nav-item[aria-selected="true"] .side-nav-icon {
+      color: #c9d1d9;
+    }
+
+    .side-nav-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pointing-tab-panel > * + * {
+      margin-top: 14px;
+    }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(16px, 2vw, 22px); letter-spacing: .01em; white-space: nowrap; }
     h2 { font-size: 16px; }
@@ -104,8 +214,8 @@
     }
 
     .info strong { color: #f0f3fa; }
-    .panel { padding: 20px; margin-bottom: 18px; }
-    .section-heading { margin-bottom: 16px; }
+    .panel { min-width: 0; padding: 16px 20px; margin-bottom: 16px; }
+    .section-heading { margin-bottom: 12px; }
     .section-heading .hint { font-size: 12px; text-align: right; }
     .status { margin: 0 0 14px; font-size: 13px; }
     .status.error { color: #ff9b9b; }
@@ -114,7 +224,7 @@
     .layer-tabs {
       justify-content: flex-start;
       flex-wrap: wrap;
-      margin: 0 0 20px;
+      margin: 0 0 12px;
     }
 
     .layer-tab {
@@ -131,8 +241,9 @@
       color: #fff;
     }
 
-    .keyboard-scroll { overflow-x: auto; padding: 3px 2px 12px; }
-    .keyboard-stage { position: relative; width: 890px; height: 286px; margin: 0 auto; }
+    .keyboard-scroll { overflow: hidden; padding: 3px 2px 8px; }
+    .keyboard-viewport { position: relative; width: 890px; height: 286px; margin: 0 auto; }
+    .keyboard-stage { position: relative; width: 890px; height: 286px; transform-origin: top left; }
 
     .keyboard {
       position: relative;
@@ -309,7 +420,7 @@
     .keyboard-fader-point:disabled { cursor: not-allowed; opacity: .5; }
     .keyboard-fader-point:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .palette-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .palette-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
     .binding-builder {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -337,8 +448,8 @@
 
     input:focus { border-color: var(--accent); }
     input[type="checkbox"] { accent-color: var(--accent); }
-    #search { width: min(360px, 100%); }
-    #category-filter { min-width: 190px; }
+    #search { flex: 1 1 260px; max-width: 460px; }
+    #category-filter { flex: 0 1 220px; min-width: 180px; }
     .settings-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -472,19 +583,22 @@
 
     .palette {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
       gap: 8px;
-      max-height: 290px;
+      max-height: clamp(380px, 52vh, 580px);
+      overflow-x: hidden;
       overflow-y: auto;
-      padding: 2px 4px 5px 2px;
+      padding: 2px 6px 5px 2px;
     }
 
     .candidate {
+      min-width: 0;
       min-height: 49px;
       padding: 7px 8px;
       border: 1px solid #373f4c;
       border-radius: 8px;
       background: #252a35;
+      overflow-wrap: anywhere;
       text-align: left;
     }
 
@@ -517,8 +631,40 @@
     .empty { grid-column: 1 / -1; padding: 14px; color: var(--muted); font-size: 13px; }
     .footer-note { margin-top: 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
+    @media (max-width: 960px) {
+      .editor-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      .side-nav {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0 0 8px;
+        border-bottom: 1px solid #2a313d;
+      }
+      .side-nav-group-label,
+      .side-nav-divider {
+        display: none;
+      }
+      .side-nav-item {
+        width: auto;
+        padding: 6px 10px;
+      }
+      .side-nav-item[aria-selected="true"]::before {
+        top: auto;
+        right: 6px;
+        bottom: -9px;
+        left: 6px;
+        width: auto;
+        height: 2px;
+        transform: none;
+      }
+    }
+
     @media (max-width: 650px) {
-      .app { padding: 22px 14px 36px; }
+      .app { padding: 18px 14px 32px; }
       header { align-items: flex-start; flex-direction: column; gap: 10px; }
       .toolbar { width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
       .panel { padding: 15px; }
@@ -551,172 +697,235 @@
 
     <p class="status" id="status" role="status" aria-live="polite">USBキーボードに接続するか、JSONバックアップをインポートしてください。</p>
 
-    <section class="panel" aria-labelledby="keyboard-heading">
-      <div class="section-heading">
-        <h2 id="keyboard-heading">キーボード</h2>
-        <span class="hint" id="key-count">Tentalice · 42キー</span>
-      </div>
-      <nav class="layer-tabs" id="layer-tabs" aria-label="レイヤー"></nav>
-      <div class="keyboard-scroll">
-        <div class="keyboard-stage">
-          <div class="keyboard" id="keyboard" aria-label="Tentalice キーボード"></div>
-          <div class="trackball-overlay" aria-hidden="true">
-            <svg viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="46" fill="#20252e" stroke="#3b414b" stroke-width="2"/>
-              <circle cx="50" cy="50" r="37" fill="#252a35" stroke="#3b414b" stroke-width="2"/>
-              <circle cx="50" cy="50" r="28" fill="none" stroke="#343b48" stroke-width="1"/>
-              <path d="M50 7v7M93 50h-7M50 93v-7M7 50h7" fill="none" stroke="#707b91" stroke-width="2" stroke-linecap="round"/>
-              <g class="trackball-angle-marker" id="trackball-angle-marker">
-                <circle cx="50" cy="11" r="5" fill="#8b9cff" stroke="#dce2ff" stroke-width="1.5"/>
-              </g>
-            </svg>
-            <span class="trackball-overlay-angle" id="trackball-overlay-angle">45°</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="palette-heading">
-      <div class="section-heading">
-        <h2 id="palette-heading">キー候補</h2>
-        <span class="hint" id="selection-hint">候補を選択してキーに割り当てます。ドラッグにも対応しています。</span>
-      </div>
-      <div class="palette-tools">
-        <input id="search" type="search" placeholder="候補を検索…" aria-label="キー候補を検索">
-        <select id="category-filter" aria-label="キー候補の分類">
-          <option value="zmk">ZMKキーコードリスト</option>
-          <option value="tentalice">Tentaliceキー候補</option>
-          <option value="custom">独自キーコードリスト</option>
-        </select>
-      </div>
-      <div class="binding-builder" id="binding-builder" aria-label="キー動作を作成" hidden>
-        <label>動作
-          <select id="binding-type">
-            <option value="kp">キー</option>
-            <option value="modified-kp">モッド＋キー</option>
-            <option value="mt">モッドタップ</option>
-            <option value="mo">押している間レイヤー</option>
-            <option value="lt">長押しレイヤー／タップキー</option>
-            <option value="tog">レイヤー切替</option>
-            <option value="to">レイヤー移動</option>
-          </select>
-        </label>
-        <div id="binding-modifier-label" class="modifier-picker">
-          <span>モッド（複数選択可）</span>
-          <div class="modifier-options">
-            <label><input type="checkbox" value="LCTRL" checked>左 Ctrl</label>
-            <label><input type="checkbox" value="LSHFT">左 Shift</label>
-            <label><input type="checkbox" value="LALT">左 Alt</label>
-            <label><input type="checkbox" value="LGUI">左 GUI</label>
-            <label><input type="checkbox" value="RCTRL">右 Ctrl</label>
-            <label><input type="checkbox" value="RSHFT">右 Shift</label>
-            <label><input type="checkbox" value="RALT">右 Alt</label>
-            <label><input type="checkbox" value="RGUI">右 GUI</label>
-          </div>
-        </div>
-        <label id="binding-layer-label">レイヤー
-          <select id="binding-layer"></select>
-        </label>
-        <label id="binding-key-label">タップ／キー
-          <select id="binding-key"></select>
-        </label>
-        <button class="button" id="add-binding-button" type="button">候補を作成</button>
-      </div>
-      <div class="palette" id="palette"></div>
-      <p class="footer-note">キーレイアウトとキー番号はboards/shields/tentalice/tentalice-layouts.dtsiに対応しています。ZMKキーコードリストは<a href="https://zmk.dev/docs/keymaps/list-of-keycodes" target="_blank" rel="noopener noreferrer">ZMK公式一覧</a>の項目です。キーコードは文字そのものではなくキー入力を表すため、記号の入力結果はOSやキーボード配列によって異なる場合があります。独自キーコードリストは動作選択から作成できます。USB接続にはWeb Serial対応ブラウザー（Chrome / Edge）とインターネット接続が必要です。キーマップのレイヤー追加・削除はできません。</p>
-    </section>
-
-    <section class="panel" aria-labelledby="pointing-settings-heading">
-      <div class="section-heading">
-        <h2 id="pointing-settings-heading">トラックボール設定</h2>
-        <span class="hint">接続中のキーボードへ反映します</span>
-      </div>
-      <p class="status" id="settings-status" role="status">設定を変更するには、Studio対応キーボードへ接続してください。</p>
-      <div class="pointing-workspace">
-        <article class="pointing-card" aria-labelledby="orientation-heading">
-          <h3 id="orientation-heading">ボールの角度</h3>
-          <p class="pointing-card-copy">センサーの取り付け角度を補正した後、固定の軸変換を行います。角度はキーボード中央のダイヤルで確認できます。</p>
-          <div class="orientation-readout">
-            <span class="orientation-status-dot" aria-hidden="true"></span>
-            <span id="orientation-readout">センサー補正 45°</span>
-          </div>
-          <div id="rotation-control"></div>
-          <p class="axis-note">固定変換: X/Y軸を入れ替え、Y軸を反転。キーボード中央のマーカーがセンサー回転補正の角度を示します。</p>
-        </article>
-      </div>
-      <section class="settings-group" aria-labelledby="acceleration-settings-heading">
-        <h3 id="acceleration-settings-heading">ポインター加速</h3>
-        <p class="settings-group-copy">倍率は1,000‰で等倍です。等倍速度までは最小倍率から1倍へ、その先は最大速度に向けて最大倍率まで上がります。</p>
-        <div class="acceleration-settings-layout">
-          <article class="pointing-card" aria-labelledby="acceleration-heading">
-            <h4 id="acceleration-heading">球を速く動かすと、カーソルも大きく動く</h4>
-            <p class="pointing-card-copy">横軸は球の速さ、縦軸はカーソル倍率です。設定値を変えると、ファームウェアと同じ計算式で曲線が更新されます。</p>
-            <svg class="acceleration-chart" id="acceleration-chart" viewBox="0 0 360 170" role="img" aria-labelledby="acceleration-heading acceleration-chart-description">
-              <desc id="acceleration-chart-description">球の速度に対するカーソル倍率の加速曲線</desc>
-              <defs>
-                <linearGradient id="acceleration-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stop-color="#91a7ff" stop-opacity=".3"/>
-                  <stop offset="1" stop-color="#91a7ff" stop-opacity=".02"/>
-                </linearGradient>
-              </defs>
-              <path class="chart-axis" d="M42 14V132H342"/>
-              <path class="chart-guide" id="acceleration-threshold-guide" d="M102 14V132"/>
-              <path class="chart-guide" id="acceleration-max-guide" d="M342 14V132"/>
-              <path class="acceleration-area" id="acceleration-area"/>
-              <path class="acceleration-line" id="acceleration-line"/>
-              <text x="42" y="151">ゆっくり</text>
-              <text x="342" y="151" text-anchor="end">速く動かす</text>
-              <text x="47" y="12">倍率</text>
-              <text class="chart-value" id="acceleration-min-label" x="48" y="124">0.8×</text>
-              <text class="chart-value" id="acceleration-neutral-label" x="110" y="82">1×</text>
-              <text class="chart-value" id="acceleration-max-label" x="338" y="22" text-anchor="end">3×</text>
-              <text id="acceleration-threshold-label" x="102" y="166" text-anchor="middle">等倍速度</text>
-            </svg>
-          </article>
-          <div class="settings-grid" id="acceleration-settings-form"></div>
-        </div>
-      </section>
-      <section class="settings-group" aria-labelledby="scroll-settings-heading">
-        <h3 id="scroll-settings-heading">縦・横スクロールの振り分け</h3>
-        <p class="settings-group-copy">スクロール中の横移動と縦移動の比率で、横送り・縦送りを選びます。2本の境界の間は方向を確定せず、斜め入力の誤判定を抑えます。</p>
-        <div class="scroll-explainer">
-          <svg class="scroll-chart" viewBox="0 0 200 150" role="img" aria-label="横移動と縦移動の比率によるスクロール判定">
-            <path class="chart-axis" d="M28 12V120H136"/>
-            <path class="scroll-boundary scroll-boundary-x" id="scroll-boundary-x" d="M28 120L188 70"/>
-            <path class="scroll-boundary scroll-boundary-y" id="scroll-boundary-y" d="M28 120L138 12"/>
-            <text x="82" y="143" text-anchor="middle">横移動 →</text>
-            <text x="12" y="20">↑ 縦</text>
+    <div class="editor-layout">
+      <nav class="side-nav" id="editor-nav" role="tablist" aria-label="設定メニュー" aria-orientation="vertical">
+        <button class="side-nav-item" id="tab-keymap" type="button" role="tab" aria-selected="true" aria-controls="panel-keymap" data-tab="keymap">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/>
+            <path d="M4.5 6.5h1M7.5 6.5h1M10.5 6.5h1M4.5 9.5h7"/>
           </svg>
-          <div class="scroll-legend">
-            <span><i class="legend-dot"></i><span id="scroll-x-summary">横送り境界 5/8</span></span>
-            <span><i class="legend-dot y"></i><span id="scroll-y-summary">縦送り境界 1/1</span></span>
-            <span>境界を離すほど、斜め入力を判定しない範囲が広がります。</span>
+          <span class="side-nav-title">キー候補</span>
+        </button>
+        <div class="side-nav-divider" aria-hidden="true"></div>
+        <div class="side-nav-group-label" aria-hidden="true">トラックボール設定</div>
+        <button class="side-nav-item" id="tab-pointer" type="button" role="tab" aria-selected="false" aria-controls="panel-pointer" data-tab="pointer" tabindex="-1">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.75"/>
+            <path d="M8 8l2.8-2.8M8 2.25v1.5"/>
+          </svg>
+          <span class="side-nav-title">角度・ポインター加速</span>
+        </button>
+        <button class="side-nav-item" id="tab-scroll" type="button" role="tab" aria-selected="false" aria-controls="panel-scroll" data-tab="scroll" tabindex="-1">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5v11M5.5 5L8 2.5 10.5 5M5.5 11L8 13.5 10.5 11"/>
+          </svg>
+          <span class="side-nav-title">スクロール</span>
+        </button>
+        <button class="side-nav-item" id="tab-gesture" type="button" role="tab" aria-selected="false" aria-controls="panel-gesture" data-tab="gesture" tabindex="-1">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 11.5c2-4.5 4.5-4.5 5.5 0s3.5 1 5.5-6"/>
+            <path d="M11 4.5h2.5V7"/>
+          </svg>
+          <span class="side-nav-title">マウスジェスチャー</span>
+        </button>
+        <button class="side-nav-item" id="tab-autoMouse" type="button" role="tab" aria-selected="false" aria-controls="panel-autoMouse" data-tab="autoMouse" tabindex="-1">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.25L2.25 5.5 8 8.75 13.75 5.5 8 2.25z"/>
+            <path d="M2.25 8.5L8 11.75 13.75 8.5"/>
+            <path d="M2.25 11.5L8 14.25 13.75 11.5"/>
+          </svg>
+          <span class="side-nav-title">オートマウスレイヤー</span>
+        </button>
+      </nav>
+
+      <div class="editor-content">
+        <section class="panel" aria-labelledby="keyboard-heading">
+          <div class="section-heading">
+            <h2 id="keyboard-heading">キーボード</h2>
+            <span class="hint" id="key-count">Tentalice · 42キー</span>
           </div>
+          <nav class="layer-tabs" id="layer-tabs" aria-label="レイヤー"></nav>
+          <div class="keyboard-scroll" id="keyboard-scroll">
+            <div class="keyboard-viewport" id="keyboard-viewport">
+              <div class="keyboard-stage" id="keyboard-stage">
+                <div class="keyboard" id="keyboard" aria-label="Tentalice キーボード"></div>
+                <div class="trackball-overlay" aria-hidden="true">
+                  <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="46" fill="#20252e" stroke="#3b414b" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="37" fill="#252a35" stroke="#3b414b" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="28" fill="none" stroke="#343b48" stroke-width="1"/>
+                    <path d="M50 7v7M93 50h-7M50 93v-7M7 50h7" fill="none" stroke="#707b91" stroke-width="2" stroke-linecap="round"/>
+                    <g class="trackball-angle-marker" id="trackball-angle-marker">
+                      <circle cx="50" cy="11" r="5" fill="#8b9cff" stroke="#dce2ff" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="trackball-overlay-angle" id="trackball-overlay-angle">45°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="panel-keymap" role="tabpanel" aria-labelledby="tab-keymap" data-tab-panel="keymap">
+          <section class="panel" aria-labelledby="palette-heading">
+            <div class="section-heading">
+              <h2 id="palette-heading">キー候補</h2>
+              <span class="hint" id="selection-hint">候補を選択してキーに割り当てます。ドラッグにも対応しています。</span>
+            </div>
+            <div class="palette-tools">
+              <input id="search" type="search" placeholder="候補を検索…" aria-label="キー候補を検索">
+              <select id="category-filter" aria-label="キー候補の分類">
+                <option value="zmk">ZMKキーコードリスト</option>
+                <option value="tentalice">Tentaliceキー候補</option>
+                <option value="custom">独自キーコードリスト</option>
+              </select>
+            </div>
+            <div class="binding-builder" id="binding-builder" aria-label="キー動作を作成" hidden>
+              <label>動作
+                <select id="binding-type">
+                  <option value="kp">キー</option>
+                  <option value="modified-kp">モッド＋キー</option>
+                  <option value="mt">モッドタップ</option>
+                  <option value="mo">押している間レイヤー</option>
+                  <option value="lt">長押しレイヤー／タップキー</option>
+                  <option value="tog">レイヤー切替</option>
+                  <option value="to">レイヤー移動</option>
+                </select>
+              </label>
+              <div id="binding-modifier-label" class="modifier-picker">
+                <span>モッド（複数選択可）</span>
+                <div class="modifier-options">
+                  <label><input type="checkbox" value="LCTRL" checked>左 Ctrl</label>
+                  <label><input type="checkbox" value="LSHFT">左 Shift</label>
+                  <label><input type="checkbox" value="LALT">左 Alt</label>
+                  <label><input type="checkbox" value="LGUI">左 GUI</label>
+                  <label><input type="checkbox" value="RCTRL">右 Ctrl</label>
+                  <label><input type="checkbox" value="RSHFT">右 Shift</label>
+                  <label><input type="checkbox" value="RALT">右 Alt</label>
+                  <label><input type="checkbox" value="RGUI">右 GUI</label>
+                </div>
+              </div>
+              <label id="binding-layer-label">レイヤー
+                <select id="binding-layer"></select>
+              </label>
+              <label id="binding-key-label">タップ／キー
+                <select id="binding-key"></select>
+              </label>
+              <button class="button" id="add-binding-button" type="button">候補を作成</button>
+            </div>
+            <div class="palette" id="palette"></div>
+            <p class="footer-note">キーレイアウトとキー番号はboards/shields/tentalice/tentalice-layouts.dtsiに対応しています。ZMKキーコードリストは<a href="https://zmk.dev/docs/keymaps/list-of-keycodes" target="_blank" rel="noopener noreferrer">ZMK公式一覧</a>の項目です。キーコードは文字そのものではなくキー入力を表すため、記号の入力結果はOSやキーボード配列によって異なる場合があります。独自キーコードリストは動作選択から作成できます。USB接続にはWeb Serial対応ブラウザー（Chrome / Edge）とインターネット接続が必要です。キーマップのレイヤー追加・削除はできません。</p>
+          </section>
         </div>
-        <div class="settings-grid" id="scroll-settings-form"></div>
-      </section>
-      <section class="settings-group" aria-labelledby="snap-settings-heading">
-        <h3 id="snap-settings-heading">スクロールの安定性</h3>
-        <p class="settings-group-copy">入力を何回分まとめて判定するか、判定後に方向をどれだけ保持するかを調整します。</p>
-        <div class="settings-grid" id="snap-settings-form"></div>
-      </section>
-      <section class="settings-group" aria-labelledby="gesture-timing-heading">
-        <h3 id="gesture-timing-heading">ジェスチャーの判定タイミング</h3>
-        <p class="settings-group-copy">1ストロークの必要量、連続入力の待ち時間、誤操作を防ぐ間隔を設定します。</p>
-        <div class="settings-grid" id="gesture-timing-settings-form"></div>
-      </section>
-      <section class="settings-group" aria-labelledby="gesture-settings-heading">
-        <h3 id="gesture-settings-heading">ジェスチャーの割り当て</h3>
-        <p class="settings-group-copy">ボール操作をジェスチャーとして登録し、実行するキー操作を指定します。</p>
-        <div class="gesture-settings" id="gesture-settings-form"></div>
-      </section>
-      <section class="settings-group" aria-labelledby="auto-mouse-settings-heading">
-        <h3 id="auto-mouse-settings-heading">オートマウスレイヤー</h3>
-        <p class="settings-group-copy">クリックでレイヤーを維持するボタン、キー操作で解除しない位置の範囲、入力後に自動解除するまでの時間を設定します。キー位置はキーマップ上の1〜42で、範囲は両端を含みます。解除しない範囲を使わない場合は開始・終了をどちらも0にしてください。</p>
-        <div class="settings-grid" id="auto-mouse-settings-form"></div>
-      </section>
-      <p class="settings-note">変更は接続中のキーボードにすぐ反映されます。再起動後も保持するには「キーボードに保存」を押してください。設定は通常の6レイヤーとは別の内部領域に保存されます。</p>
-    </section>
+
+        <section class="panel" id="pointing-settings-panel" aria-labelledby="pointing-settings-heading" hidden>
+          <div class="section-heading">
+            <h2 id="pointing-settings-heading">トラックボール設定</h2>
+            <span class="hint">接続中のキーボードへ反映します</span>
+          </div>
+          <p class="status" id="settings-status" role="status">設定を変更するには、Studio対応キーボードへ接続してください。</p>
+
+          <div class="pointing-tab-panel" id="panel-pointer" role="tabpanel" aria-labelledby="tab-pointer" data-pointing-tab="pointer" hidden>
+            <article class="pointing-card" aria-labelledby="orientation-heading">
+              <h3 id="orientation-heading">ボールの角度</h3>
+              <p class="pointing-card-copy">センサーの取り付け角度を補正した後、固定の軸変換を行います。角度は上のキーボード中央のダイヤルで確認できます。</p>
+              <div class="orientation-readout">
+                <span class="orientation-status-dot" aria-hidden="true"></span>
+                <span id="orientation-readout">センサー補正 45°</span>
+              </div>
+              <div id="rotation-control"></div>
+              <p class="axis-note">固定変換: X/Y軸を入れ替え、Y軸を反転。上のキーボード中央のマーカーがセンサー回転補正の角度を示します。</p>
+            </article>
+
+            <section class="settings-group" aria-labelledby="acceleration-settings-heading">
+              <h3 id="acceleration-settings-heading">ポインター加速</h3>
+              <p class="settings-group-copy">倍率は1,000‰で等倍です。等倍速度までは最小倍率から1倍へ、その先は最大速度に向けて最大倍率まで上がります。</p>
+              <div class="acceleration-settings-layout">
+                <article class="pointing-card" aria-labelledby="acceleration-heading">
+                  <h4 id="acceleration-heading">球を速く動かすと、カーソルも大きく動く</h4>
+                  <p class="pointing-card-copy">横軸は球の速さ、縦軸はカーソル倍率です。設定値を変えると、ファームウェアと同じ計算式で曲線が更新されます。</p>
+                  <svg class="acceleration-chart" id="acceleration-chart" viewBox="0 0 360 170" role="img" aria-labelledby="acceleration-heading acceleration-chart-description">
+                    <desc id="acceleration-chart-description">球の速度に対するカーソル倍率の加速曲線</desc>
+                    <defs>
+                      <linearGradient id="acceleration-fill" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0" stop-color="#91a7ff" stop-opacity=".3"/>
+                        <stop offset="1" stop-color="#91a7ff" stop-opacity=".02"/>
+                      </linearGradient>
+                    </defs>
+                    <path class="chart-axis" d="M42 14V132H342"/>
+                    <path class="chart-guide" id="acceleration-threshold-guide" d="M102 14V132"/>
+                    <path class="chart-guide" id="acceleration-max-guide" d="M342 14V132"/>
+                    <path class="acceleration-area" id="acceleration-area"/>
+                    <path class="acceleration-line" id="acceleration-line"/>
+                    <text x="42" y="151">ゆっくり</text>
+                    <text x="342" y="151" text-anchor="end">速く動かす</text>
+                    <text x="47" y="12">倍率</text>
+                    <text class="chart-value" id="acceleration-min-label" x="48" y="124">0.8×</text>
+                    <text class="chart-value" id="acceleration-neutral-label" x="110" y="82">1×</text>
+                    <text class="chart-value" id="acceleration-max-label" x="338" y="22" text-anchor="end">3×</text>
+                    <text id="acceleration-threshold-label" x="102" y="166" text-anchor="middle">等倍速度</text>
+                  </svg>
+                </article>
+                <div class="settings-grid" id="acceleration-settings-form"></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="pointing-tab-panel" id="panel-scroll" role="tabpanel" aria-labelledby="tab-scroll" data-pointing-tab="scroll" hidden>
+            <section class="settings-group" aria-labelledby="scroll-settings-heading">
+              <h3 id="scroll-settings-heading">縦・横スクロールの振り分け</h3>
+              <p class="settings-group-copy">スクロール中の横移動と縦移動の比率で、横送り・縦送りを選びます。2本の境界の間は方向を確定せず、斜め入力の誤判定を抑えます。</p>
+              <div class="scroll-explainer">
+                <svg class="scroll-chart" viewBox="0 0 200 150" role="img" aria-label="横移動と縦移動の比率によるスクロール判定">
+                  <path class="chart-axis" d="M28 12V120H136"/>
+                  <path class="scroll-boundary scroll-boundary-x" id="scroll-boundary-x" d="M28 120L188 70"/>
+                  <path class="scroll-boundary scroll-boundary-y" id="scroll-boundary-y" d="M28 120L138 12"/>
+                  <text x="82" y="143" text-anchor="middle">横移動 →</text>
+                  <text x="12" y="20">↑ 縦</text>
+                </svg>
+                <div class="scroll-legend">
+                  <span><i class="legend-dot"></i><span id="scroll-x-summary">横送り境界 2/6</span></span>
+                  <span><i class="legend-dot y"></i><span id="scroll-y-summary">縦送り境界 2/1</span></span>
+                  <span>境界を離すほど、斜め入力を判定しない範囲が広がります。</span>
+                </div>
+              </div>
+              <div class="settings-grid" id="scroll-settings-form"></div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="snap-settings-heading">
+              <h3 id="snap-settings-heading">スクロールの安定性</h3>
+              <p class="settings-group-copy">入力を何回分まとめて判定するか、判定後に方向をどれだけ保持するかを調整します。</p>
+              <div class="settings-grid" id="snap-settings-form"></div>
+            </section>
+          </div>
+
+          <div class="pointing-tab-panel" id="panel-gesture" role="tabpanel" aria-labelledby="tab-gesture" data-pointing-tab="gesture" hidden>
+            <section class="settings-group" aria-labelledby="gesture-timing-heading">
+              <h3 id="gesture-timing-heading">ジェスチャーの判定タイミング</h3>
+              <p class="settings-group-copy">1ストロークの必要量、連続入力の待ち時間、誤操作を防ぐ間隔を設定します。</p>
+              <div class="settings-grid" id="gesture-timing-settings-form"></div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="gesture-settings-heading">
+              <h3 id="gesture-settings-heading">ジェスチャーの割り当て</h3>
+              <p class="settings-group-copy">ボール操作をジェスチャーとして登録し、実行するキー操作を指定します。</p>
+              <div class="gesture-settings" id="gesture-settings-form"></div>
+            </section>
+          </div>
+
+          <div class="pointing-tab-panel" id="panel-autoMouse" role="tabpanel" aria-labelledby="tab-autoMouse" data-pointing-tab="autoMouse" hidden>
+            <section class="settings-group" aria-labelledby="auto-mouse-settings-heading">
+              <h3 id="auto-mouse-settings-heading">オートマウスレイヤー</h3>
+              <p class="settings-group-copy">クリックでレイヤーを維持するボタン、キー操作で解除しない位置の範囲、入力後に自動解除するまでの時間を設定します。キー位置はキーマップ上の1〜42で、範囲は両端を含みます。解除しない範囲を使わない場合は開始・終了をどちらも0にしてください。</p>
+              <p class="status" id="auto-mouse-settings-status" role="status" hidden></p>
+              <div class="settings-grid" id="auto-mouse-settings-form"></div>
+            </section>
+          </div>
+
+          <p class="settings-note">変更は接続中のキーボードにすぐ反映されます。再起動後も保持するには「キーボードに保存」を押してください。設定は通常の6レイヤーとは別の内部領域に保存されます。</p>
+        </section>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -735,9 +944,9 @@
         { id: 4, group: "acceleration", label: "最大倍率に達する速さ", help: "この速度以上では最大カーソル倍率になります。等倍速度より大きい値にしてください。", min: 100, max: 100000, step: 100, unit: "counts/秒", controlType: "range", defaultValue: 6000 },
         { id: 5, group: "acceleration", label: "加速カーブの形", help: "1は直線的、数字が大きいほど速く動かしたときに加速が強まります。", min: 1, max: 4, step: 1, unit: "", defaultValue: 2 },
         { id: 6, group: "acceleration", label: "小数の移動量を次へ持ち越す", help: "オンにすると、小さな移動が丸めで消えにくくなります。", type: "checkbox", defaultValue: 1 },
-        { id: 7, group: "scroll", label: "横送りと判定する境界（横）", help: "縦に対して横移動がどの程度あれば、横スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 5 },
-        { id: 8, group: "scroll", label: "横送りと判定する境界（縦）", help: "「横」÷「縦」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 8 },
-        { id: 9, group: "scroll", label: "縦送りと判定する境界（縦）", help: "横に対して縦移動がどの程度あれば、縦スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 1 },
+        { id: 7, group: "scroll", label: "横送りと判定する境界（横）", help: "縦に対して横移動がどの程度あれば、横スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 2 },
+        { id: 8, group: "scroll", label: "横送りと判定する境界（縦）", help: "「横」÷「縦」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 6 },
+        { id: 9, group: "scroll", label: "縦送りと判定する境界（縦）", help: "横に対して縦移動がどの程度あれば、縦スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 2 },
         { id: 10, group: "scroll", label: "縦送りと判定する境界（横）", help: "「縦」÷「横」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 1 },
         { id: 13, group: "snap", label: "方向を決めるサンプル数", help: "スクロール方向の判定にまとめる入力回数。増やすと誤判定しにくくなります。", min: 1, max: 16, step: 1, unit: "回", defaultValue: 10 },
         { id: 14, group: "snap", label: "早めに判定する移動量", help: "サンプル数に達する前でも、この量を超えると方向を判定します。", min: 0, max: 100000, step: 50, unit: "counts", defaultValue: 1500 },
@@ -753,8 +962,8 @@
         { id: 28, storageIndex: 32, group: "autoMouse", label: "中クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 29, storageIndex: 33, group: "autoMouse", label: "追加ボタン4", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 30, storageIndex: 34, group: "autoMouse", label: "追加ボタン5", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
-        { id: 31, storageIndex: 35, group: "autoMouse", label: "解除しないキー位置（開始）", help: "この位置から終了位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 0 },
-        { id: 32, storageIndex: 36, group: "autoMouse", label: "解除しないキー位置（終了）", help: "開始位置からこの位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 0 },
+        { id: 31, storageIndex: 35, group: "autoMouse", label: "解除しないキー位置（開始）", help: "この位置から終了位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 1 },
+        { id: 32, storageIndex: 36, group: "autoMouse", label: "解除しないキー位置（終了）", help: "開始位置からこの位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 30 },
         { id: 33, storageIndex: 37, group: "autoMouse", label: "自動解除までの時間", help: "トラックボールや対象クリックの最後の入力から解除するまでの時間です。", min: 100, max: 60000, step: 100, unit: "ms", defaultValue: 2000 }
       ];
       const GESTURE_PATTERNS = [
@@ -1076,6 +1285,9 @@
         saveButton: document.getElementById("save-button"),
         status: document.getElementById("status"),
         layerTabs: document.getElementById("layer-tabs"),
+        keyboardScroll: document.getElementById("keyboard-scroll"),
+        keyboardViewport: document.getElementById("keyboard-viewport"),
+        keyboardStage: document.getElementById("keyboard-stage"),
         keyboard: document.getElementById("keyboard"),
         palette: document.getElementById("palette"),
         search: document.getElementById("search"),
@@ -1090,6 +1302,10 @@
         bindingKeyLabel: document.getElementById("binding-key-label"),
         addBindingButton: document.getElementById("add-binding-button"),
         selectionHint: document.getElementById("selection-hint"),
+        editorTabs: [...document.querySelectorAll("#editor-nav [data-tab]")],
+        keymapTabPanel: document.querySelector('[data-tab-panel="keymap"]'),
+        pointingSettingsPanel: document.getElementById("pointing-settings-panel"),
+        pointingTabPanels: [...document.querySelectorAll("[data-pointing-tab]")],
         rotationControl: document.getElementById("rotation-control"),
         accelerationSettingsForm: document.getElementById("acceleration-settings-form"),
         scrollSettingsForm: document.getElementById("scroll-settings-form"),
@@ -1097,6 +1313,7 @@
         gestureTimingSettingsForm: document.getElementById("gesture-timing-settings-form"),
         gestureSettingsForm: document.getElementById("gesture-settings-form"),
         autoMouseSettingsForm: document.getElementById("auto-mouse-settings-form"),
+        autoMouseSettingsStatus: document.getElementById("auto-mouse-settings-status"),
         settingsStatus: document.getElementById("settings-status"),
         trackballAngleMarker: document.getElementById("trackball-angle-marker"),
         trackballOverlayAngle: document.getElementById("trackball-overlay-angle"),
@@ -1262,11 +1479,26 @@
             label.append(title, input, value, help);
             input.addEventListener("input", updatePointingVisualization);
             input.addEventListener("input", () => {
-              value.textContent = formatPointingSetting(setting, Number(input.value));
+              const parsed = input.value.trim() === "" ? Number.NaN : Number(input.value);
+              value.textContent = Number.isFinite(parsed)
+                ? formatPointingSetting(setting, parsed)
+                : "—";
             });
+            if (input.type === "number") {
+              input.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  input.blur();
+                }
+              });
+            }
             value.textContent = formatPointingSetting(setting, setting.defaultValue);
           }
-          input.addEventListener("change", () => void savePointingSetting(setting, input));
+          input.addEventListener("change", () => {
+            const rawValue = setting.type === "checkbox" ? input.checked : input.value;
+            const generation = nextSettingGeneration(setting.id);
+            enqueueSettingUpdate(() => savePointingSetting(setting, input, rawValue, generation));
+          });
           settingsFormByGroup.get(setting.group).append(label);
           pointingSettingControls.set(setting.id, input);
         }
@@ -1286,7 +1518,7 @@
           }
           patternLabel.append(pattern);
           pattern.addEventListener("change", () => {
-            void saveGesturePattern(gesture, pattern);
+            enqueueSettingUpdate(() => saveGesturePattern(gesture, pattern));
           });
 
           const actionLabel = document.createElement("label");
@@ -1297,7 +1529,7 @@
           action.type = "text";
           action.placeholder = "例: &kp A";
           action.setAttribute("aria-label", `${gesture.label}: 実行するキー操作`);
-          action.addEventListener("change", () => void saveGestureAction(gesture, action));
+          action.addEventListener("change", () => enqueueSettingUpdate(() => saveGestureAction(gesture, action)));
           action.addEventListener("keydown", (event) => {
             if (event.key === "Enter") {
               event.preventDefault();
@@ -1405,10 +1637,109 @@
         elements.scrollYSummary.textContent = `縦送り境界 ${yNum}/${yDen}`;
       }
 
+      let settingUpdateQueue = Promise.resolve();
+      const settingChangeGeneration = new Map();
+
+      function nextSettingGeneration(settingId) {
+        const next = (settingChangeGeneration.get(settingId) || 0) + 1;
+        settingChangeGeneration.set(settingId, next);
+        return next;
+      }
+
+      function enqueueSettingUpdate(task) {
+        settingUpdateQueue = settingUpdateQueue.then(task, task);
+      }
+
+      function setSettingsStatus(message, kind = "", target = null) {
+        setStatus(message, kind);
+        elements.settingsStatus.textContent = message;
+        elements.settingsStatus.className = `status ${kind}`.trim();
+        if (target === "autoMouse") {
+          elements.autoMouseSettingsStatus.textContent = message;
+          elements.autoMouseSettingsStatus.className = `status ${kind}`.trim();
+          elements.autoMouseSettingsStatus.hidden = !message;
+        }
+      }
+
+      function settingBehavior(device = state.device) {
+        if (!device?.behaviors) return null;
+        for (const behavior of device.behaviors.values()) {
+          if (behavior?.displayName === "Tentalice Setting") return behavior;
+        }
+        const setting = device?.keymap?.layers[SETTINGS_LAYER_INDEX]?.bindings?.[0];
+        const behavior = setting && device.behaviors.get(setting.behaviorId);
+        return behavior?.displayName === "Tentalice Setting" ? behavior : null;
+      }
+
+      function settingBehaviorId(device = state.device) {
+        return settingBehavior(device)?.id ?? null;
+      }
+
+      function maxSupportedSettingId(device = state.device) {
+        const behavior = settingBehavior(device);
+        const descriptions = (behavior?.metadata || []).flatMap((set) => set.param1 || []);
+        if (!descriptions.length) return null;
+        let max = -1;
+        for (const description of descriptions) {
+          if (description.range) {
+            const rangeMax = description.range.max ?? 0;
+            if (Number.isFinite(rangeMax)) max = Math.max(max, rangeMax);
+          } else if (description.constant !== undefined && Number.isFinite(description.constant)) {
+            max = Math.max(max, description.constant);
+          }
+        }
+        return max >= 0 ? max : null;
+      }
+
+      function isPointingSettingSupported(device, setting) {
+        const behavior = settingBehavior(device);
+        if (!behavior) return false;
+        const descriptions = (behavior.metadata || []).flatMap((set) => set.param1 || []);
+        if (!descriptions.length) return true;
+        return descriptions.some((description) => {
+          if (description.constant !== undefined) return description.constant === setting.id;
+          if (description.range) {
+            const min = description.range.min ?? 0;
+            const max = description.range.max ?? 0;
+            return setting.id >= min && setting.id <= max;
+          }
+          return false;
+        });
+      }
+
+      function storedPointingSettingValue(device, setting) {
+        const layer = settingsLayer(device);
+        const behaviorId = settingBehaviorId(device);
+        const binding = layer?.bindings[setting.storageIndex ?? setting.id];
+        if (!device?.loaded || !binding || behaviorId === null ||
+            binding.behaviorId !== behaviorId || binding.param1 !== setting.id) {
+          return setting.defaultValue;
+        }
+        return binding.param2;
+      }
+
+      function syncPointingSettingControl(setting, device = state.device) {
+        const input = pointingSettingControls.get(setting.id);
+        if (!input) return;
+        const layer = settingsLayer(device);
+        const baseEnabled = Boolean(device?.loaded && layer && !device.applying && !device.restoring);
+        const supported = baseEnabled && isPointingSettingSupported(device, setting);
+        input.disabled = !supported;
+        const storedValue = storedPointingSettingValue(device, setting);
+        if (setting.type === "checkbox") {
+          input.checked = storedValue !== 0;
+        } else {
+          input.value = String(storedValue);
+          const value = input.parentElement.querySelector(".setting-value");
+          if (value) value.textContent = formatPointingSetting(setting, storedValue);
+        }
+      }
+
       function updatePointingSettingsControls() {
         const device = state.device;
         const layer = settingsLayer(device);
         const enabled = Boolean(device?.loaded && layer && !device.applying && !device.restoring);
+        elements.settingsStatus.className = "status";
         elements.settingsStatus.textContent = !device?.loaded
           ? "設定を変更するには、Studio対応キーボードへ接続してください。"
           : !layer
@@ -1417,31 +1748,35 @@
               ? "キーマップを適用中です。完了後に設定を変更できます。"
               : "設定は接続中に反映されます。保存ボタンで本体へ保存してください。";
         for (const setting of POINTING_SETTINGS) {
-          const input = pointingSettingControls.get(setting.id);
-          if (!input) continue;
-          const binding = layer?.bindings[setting.storageIndex ?? setting.id];
-          input.disabled = !enabled;
-          if (!device?.loaded || !binding) {
-            if (setting.type === "checkbox") input.checked = setting.defaultValue !== 0;
-            else input.value = String(setting.defaultValue);
-            continue;
-          }
-          if (setting.type === "checkbox") {
-            input.checked = binding.param2 !== 0;
-          } else {
-            input.value = String(binding.param2);
-            const value = input.parentElement.querySelector(".setting-value");
-            if (value) value.textContent = formatPointingSetting(setting, binding.param2);
-          }
+          syncPointingSettingControl(setting, device);
+        }
+        const autoMouseSettings = POINTING_SETTINGS.filter((item) => item.group === "autoMouse");
+        const autoMouseSupported = !device?.loaded || !layer ||
+          autoMouseSettings.every((item) => isPointingSettingSupported(device, item));
+        if (device?.loaded && layer && !autoMouseSupported) {
+          const maxId = maxSupportedSettingId(device);
+          elements.autoMouseSettingsStatus.textContent =
+            `接続中のファームウェアはオートマウスレイヤー設定に未対応です（対応設定ID上限: ${maxId ?? "不明"}）。最新のファームウェア（v2-10以降）を書き込んでから接続してください。`;
+          elements.autoMouseSettingsStatus.className = "status error";
+          elements.autoMouseSettingsStatus.hidden = false;
+        } else {
+          elements.autoMouseSettingsStatus.textContent = "";
+          elements.autoMouseSettingsStatus.className = "status";
+          elements.autoMouseSettingsStatus.hidden = true;
         }
         for (const gesture of GESTURE_SETTINGS) {
           const pattern = gesturePatternControls.get(gesture.id);
           const action = gestureActionControls.get(gesture.id);
+          const behaviorId = settingBehaviorId(device);
           if (pattern) {
-            pattern.disabled = !enabled;
+            pattern.disabled = !enabled || behaviorId === null;
             const binding = layer?.bindings[gesture.id];
-            if (device?.loaded && binding) pattern.value = String(binding.param2);
-            else pattern.value = String(gesture.defaultPattern);
+            if (device?.loaded && binding && binding.behaviorId === behaviorId &&
+                binding.param1 === gesture.id) {
+              pattern.value = String(binding.param2);
+            } else {
+              pattern.value = String(gesture.defaultPattern);
+            }
           }
           if (action) {
             action.disabled = !enabled;
@@ -1457,31 +1792,50 @@
         updatePointingVisualization();
       }
 
-      function settingBehaviorId(device) {
-        const setting = device?.keymap?.layers[SETTINGS_LAYER_INDEX]?.bindings?.[0];
-        const behavior = setting && device.behaviors.get(setting.behaviorId);
-        if (behavior?.displayName !== "Tentalice Setting") return null;
-        return behavior.id;
-      }
-
-      async function savePointingSetting(setting, input) {
+      async function savePointingSetting(setting, input, rawValue, generation) {
         const device = state.device;
         const layer = settingsLayer(device);
         const behaviorId = settingBehaviorId(device);
-        const value = setting.type === "checkbox" ? Number(input.checked) : Number(input.value);
-        if (!device?.loaded || !layer || behaviorId === null || !Number.isSafeInteger(value) ||
-            (setting.type !== "checkbox" && (value < setting.min || value > setting.max ||
-              (value - setting.min) % setting.step !== 0))) {
-          setStatus(`「${setting.label}」の値が不正です。`, "error");
-          updatePointingSettingsControls();
+        const statusTarget = setting.group === "autoMouse" ? "autoMouse" : null;
+        const syncIfLatest = () => {
+          if (settingChangeGeneration.get(setting.id) === generation) {
+            syncPointingSettingControl(setting, device);
+            updatePointingVisualization();
+          }
+        };
+        if (!device?.loaded || !layer || device.applying || device.restoring || behaviorId === null) {
+          syncIfLatest();
           return;
         }
-        const currentMin = layer.bindings[1]?.param2;
-        const currentMax = layer.bindings[2]?.param2;
-        const currentThreshold = layer.bindings[3]?.param2;
-        const currentSpeedMax = layer.bindings[4]?.param2;
-        const currentExitStart = layer.bindings[35]?.param2;
-        const currentExitEnd = layer.bindings[36]?.param2;
+        if (!isPointingSettingSupported(device, setting)) {
+          const maxId = maxSupportedSettingId(device);
+          setSettingsStatus(
+            `接続中のファームウェアは「${setting.label}」（設定ID ${setting.id}）に未対応です（対応上限ID: ${maxId ?? "不明"}）。最新のファームウェア（v2-10以降）を書き込んでください。`,
+            "error",
+            statusTarget
+          );
+          syncIfLatest();
+          return;
+        }
+        const rawEmpty = setting.type !== "checkbox" && String(rawValue).trim() === "";
+        const value = setting.type === "checkbox" ? Number(Boolean(rawValue)) : Number(rawValue);
+        if (rawEmpty || !Number.isSafeInteger(value) ||
+            (setting.type !== "checkbox" && (value < setting.min || value > setting.max ||
+              (value - setting.min) % setting.step !== 0))) {
+          const rangeText = setting.type !== "checkbox"
+            ? `（${setting.min.toLocaleString()}〜${setting.max.toLocaleString()}${setting.unit ? ` ${setting.unit}` : ""}${setting.step > 1 ? `、${setting.step.toLocaleString()}刻み` : ""}）`
+            : "";
+          setSettingsStatus(`「${setting.label}」の値が不正です${rangeText}。`, "error", statusTarget);
+          syncIfLatest();
+          return;
+        }
+        const settingById = (id) => POINTING_SETTINGS.find((item) => item.id === id);
+        const currentMin = storedPointingSettingValue(device, settingById(1));
+        const currentMax = storedPointingSettingValue(device, settingById(2));
+        const currentThreshold = storedPointingSettingValue(device, settingById(3));
+        const currentSpeedMax = storedPointingSettingValue(device, settingById(4));
+        const currentExitStart = storedPointingSettingValue(device, settingById(31));
+        const currentExitEnd = storedPointingSettingValue(device, settingById(32));
         if ((setting.id === 1 && value > currentMax) ||
             (setting.id === 2 && value < currentMin) ||
             (setting.id === 3 && value >= currentSpeedMax) ||
@@ -1490,25 +1844,30 @@
               value > currentExitEnd) ||
             (setting.id === 32 && value > 0 && currentExitStart > 0 &&
               value < currentExitStart)) {
-          setStatus(setting.id <= 2
+          setSettingsStatus(setting.id <= 2
             ? "加速の最小倍率は最大倍率以下にしてください。"
             : setting.id <= 4
               ? "最大倍率に達する速さは、等倍になる速さより大きくしてください。"
-              : "解除しないキー位置は開始・終了を両方0にするか、開始を終了以下にしてください。", "error");
-          updatePointingSettingsControls();
+              : "解除しないキー位置は開始・終了を両方0にするか、開始を終了以下にしてください。",
+          "error",
+          statusTarget);
+          syncIfLatest();
           return;
         }
         try {
-          await setDeviceLayerBinding(layer, setting.storageIndex ?? setting.id, {
+          await writeDeviceLayerBinding(layer, setting.storageIndex ?? setting.id, {
             behaviorId,
             param1: setting.id,
             param2: value
           });
-          updatePointingSettingsControls();
-          setStatus(`「${setting.label}」を ${value}${setting.unit || ""} に変更しました。保存してください。`, "success");
+          syncIfLatest();
+          const displayValue = setting.type === "checkbox"
+            ? (value ? "オン" : "オフ")
+            : `${value.toLocaleString()}${setting.unit || ""}`;
+          setSettingsStatus(`「${setting.label}」を ${displayValue} に変更しました。保存してください。`, "success", statusTarget);
         } catch (error) {
-          setStatus(`設定を適用できませんでした: ${error.message}`, "error");
-          updatePointingSettingsControls();
+          setSettingsStatus(`設定を適用できませんでした: ${error.message}`, "error", statusTarget);
+          syncIfLatest();
         }
       }
 
@@ -1517,16 +1876,17 @@
         const layer = settingsLayer(device);
         const behaviorId = settingBehaviorId(device);
         const value = Number(input.value);
-        if (!device?.loaded || !layer || behaviorId === null || !Number.isInteger(value)) return;
+        if (!device?.loaded || !layer || device.applying || device.restoring ||
+            behaviorId === null || !Number.isInteger(value)) return;
         try {
-          await setDeviceLayerBinding(layer, gesture.id, {
+          await writeDeviceLayerBinding(layer, gesture.id, {
             behaviorId,
             param1: gesture.id,
             param2: value
           });
-          setStatus(`${gesture.label}のジェスチャーを「${input.selectedOptions[0]?.textContent}」に変更しました。保存してください。`, "success");
+          setSettingsStatus(`${gesture.label}のジェスチャーを「${input.selectedOptions[0]?.textContent}」に変更しました。保存してください。`, "success");
         } catch (error) {
-          setStatus(`ジェスチャーを適用できませんでした: ${error.message}`, "error");
+          setSettingsStatus(`ジェスチャーを適用できませんでした: ${error.message}`, "error");
           updatePointingSettingsControls();
         }
       }
@@ -1536,16 +1896,17 @@
         const layer = settingsLayer(device);
         const expression = input.value.trim() || "&trans";
         const binding = deviceBindingFromExpression(expression);
-        if (!device?.loaded || !layer || !binding) {
-          setStatus(`動作「${expression}」をファームウェアのキー動作に変換できません。`, "error");
+        if (!device?.loaded || !layer || device.applying || device.restoring || !binding) {
+          setSettingsStatus(`動作「${expression}」をファームウェアのキー動作に変換できません。`, "error");
           return;
         }
         try {
-          await setDeviceLayerBinding(layer, gesture.actionSlot, binding);
-          updatePointingSettingsControls();
-          setStatus(`${gesture.label}の実行動作を変更しました。保存してください。`, "success");
+          await writeDeviceLayerBinding(layer, gesture.actionSlot, binding);
+          const display = deviceBindingDisplay(deviceBindingKey(binding));
+          input.value = /^(?:&?trans|transparent)$/i.test(display.trim()) ? "" : display;
+          setSettingsStatus(`${gesture.label}の実行動作を変更しました。保存してください。`, "success");
         } catch (error) {
-          setStatus(`実行動作を適用できませんでした: ${error.message}`, "error");
+          setSettingsStatus(`実行動作を適用できませんでした: ${error.message}`, "error");
           updatePointingSettingsControls();
         }
       }
@@ -1977,8 +2338,14 @@
         return [String(value), "マウス"];
       }
 
+      function isMouseGestureBehavior(behavior) {
+        return [behavior?.displayName, behavior?.name, behavior?.label, behavior?.behaviorName]
+          .filter(Boolean)
+          .some((name) => /mouse.?gesture/i.test(name));
+      }
+
       function isMouseBehavior(behavior) {
-        if (!behavior) return false;
+        if (!behavior || isMouseGestureBehavior(behavior)) return false;
         const names = [behavior.displayName, behavior.name, behavior.label, behavior.behaviorName]
           .filter(Boolean).join(" ");
         const metadataNames = (behavior.metadata || []).flatMap((set) =>
@@ -1992,6 +2359,7 @@
 
       function specialBindingLabel(behavior, args) {
         if (["mkp", "mmv", "msc"].includes(behavior)) return mouseActionLabel(behavior, args);
+        if (behavior === "mouse_gesture") return ["マウスジェスチャー", "マウス"];
         if (behavior === "fader_layer") return [`L${args[0] ?? ""}`, "Fader Layer"];
         if (behavior === "rgb_ug") return [args.join(" ") || "Underglow", "Underglow"];
         if (behavior === "bt_led") {
@@ -2015,6 +2383,7 @@
 
           if (/transparent/i.test(behavior.displayName)) return ["Trans", ""];
           if (isBluetoothLedBehavior(behavior)) return bluetoothLedLabel(param1, param2) || ["Bluetooth LED", "Bluetooth"];
+          if (isMouseGestureBehavior(behavior)) return ["マウスジェスチャー", "マウス"];
           if (isMouseBehavior(behavior)) return deviceMouseActionLabel(behavior, param1);
           if (isKeyPressBehavior(behavior)) {
             return [formatDeviceKeycode(param1), "キー"];
@@ -2076,6 +2445,7 @@
           if (param1 === 0) return "&bt_led BT_CLR";
           if (param1 === 4) return "&bt_led BT_CLR_ALL";
         }
+        if (isMouseGestureBehavior(behavior)) return "&mouse_gesture";
         if (isMouseBehavior(behavior)) {
           const [label] = deviceMouseActionLabel(behavior, param1);
           return `${label} (${deviceBehaviorLabel(behavior)})`;
@@ -3301,10 +3671,72 @@
         const binding = bindingFromBuilder();
         if (binding) addBindingCandidate(binding);
       });
+      const KEYBOARD_BASE_WIDTH = 890;
+      const KEYBOARD_BASE_HEIGHT = 286;
+
+      function fitKeyboardStage() {
+        const container = elements.keyboardScroll;
+        const viewport = elements.keyboardViewport;
+        const stage = elements.keyboardStage;
+        if (!container || !viewport || !stage) return;
+        const style = getComputedStyle(container);
+        const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const availableWidth = Math.max(240, container.clientWidth - horizontalPadding);
+        const scale = Math.min(1, availableWidth / KEYBOARD_BASE_WIDTH);
+        viewport.style.width = `${KEYBOARD_BASE_WIDTH * scale}px`;
+        viewport.style.height = `${KEYBOARD_BASE_HEIGHT * scale}px`;
+        stage.style.transform = scale < 1 ? `scale(${scale})` : "";
+      }
+
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(fitKeyboardStage).observe(elements.keyboardScroll);
+      }
+      window.addEventListener("resize", fitKeyboardStage);
+
+      function setActiveEditorTab(tabId, { focus = false } = {}) {
+        const isKeymap = tabId === "keymap";
+        elements.keymapTabPanel.hidden = !isKeymap;
+        elements.pointingSettingsPanel.hidden = isKeymap;
+        for (const panel of elements.pointingTabPanels) {
+          panel.hidden = panel.dataset.pointingTab !== tabId;
+        }
+        for (const tab of elements.editorTabs) {
+          const selected = tab.dataset.tab === tabId;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && focus) tab.focus();
+        }
+      }
+
+      elements.editorTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+          setActiveEditorTab(tab.dataset.tab);
+        });
+        tab.addEventListener("keydown", (event) => {
+          const count = elements.editorTabs.length;
+          let nextIndex = null;
+          if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+            nextIndex = (index + 1) % count;
+          } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+            nextIndex = (index - 1 + count) % count;
+          } else if (event.key === "Home") {
+            nextIndex = 0;
+          } else if (event.key === "End") {
+            nextIndex = count - 1;
+          }
+          if (nextIndex !== null) {
+            event.preventDefault();
+            setActiveEditorTab(elements.editorTabs[nextIndex].dataset.tab, { focus: true });
+          }
+        });
+      });
+
+      setActiveEditorTab("keymap");
       updateBindingBuilder();
       renderLayerTabs();
       refreshCandidates();
       renderKeyboard();
+      fitKeyboardStage();
     })();
   </script>
 </body>
