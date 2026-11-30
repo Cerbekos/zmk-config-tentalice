@@ -2,3 +2,8 @@ menuconfig TENTALICE_RUNTIME_INPUT
 	bool "Tentalice runtime pointing configuration"
 	default y
 	depends on ZMK_POINTING
+
+config TENTALICE_LED
+	bool "Tentalice LED indicators for charging, battery, and Bluetooth"
+	default y
+	depends on SHIELD_TENTALICE && ZMK_RGB_UNDERGLOW

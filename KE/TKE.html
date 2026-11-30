@@ -1210,9 +1210,10 @@
         ]],
         ["RGB・Bluetooth・その他", [
           "&rgb_ug RGB_TOG", "&rgb_ug RGB_SPI", "&rgb_ug RGB_EFF", "&rgb_ug RGB_SPD",
-          "&rgb_ug RGB_EFR", "&bt BT_SEL 0", "&bt BT_SEL 1", "&bt BT_SEL 2",
-          "&bt BT_SEL 3", "&bt BT_SEL 4", "&bt BT_CLR", "&bt BT_CLR_ALL",
-          "&studio_unlock", "&out OUT_BLE", "&out OUT_USB", "&bootloader"
+          "&rgb_ug RGB_EFR", "&battery_led", "&bt_led BT_SEL 0", "&bt_led BT_SEL 1",
+          "&bt_led BT_SEL 2", "&bt_led BT_SEL 3", "&bt_led BT_SEL 4", "&bt_led BT_CLR",
+          "&bt_led BT_CLR_ALL", "&studio_unlock", "&out OUT_BLE", "&out OUT_USB",
+          "&bootloader"
         ]]
       ];
       const officialKeycodeRanks = new Map();
@@ -2275,6 +2276,12 @@
           .some((name) => /bluetooth.?led|bt.?led/i.test(name));
       }
 
+      function isBatteryLedBehavior(behavior) {
+        return [behavior?.displayName, behavior?.name, behavior?.label, behavior?.behaviorName]
+          .filter(Boolean)
+          .some((name) => /battery.?led/i.test(name));
+      }
+
       function bluetoothLedCommandValue(command) {
         return ({
           BT_CLR: 0,
@@ -2362,6 +2369,7 @@
         if (behavior === "mouse_gesture") return ["マウスジェスチャー", "マウス"];
         if (behavior === "fader_layer") return [`L${args[0] ?? ""}`, "Fader Layer"];
         if (behavior === "rgb_ug") return [args.join(" ") || "Underglow", "Underglow"];
+        if (behavior === "battery_led") return ["Battery LED", "バッテリー"];
         if (behavior === "bt_led") {
           const command = bluetoothLedCommandValue(args[0] || "");
           return command === null ? null : bluetoothLedLabel(command, Number(args[1]) || 0);
@@ -2383,6 +2391,7 @@
 
           if (/transparent/i.test(behavior.displayName)) return ["Trans", ""];
           if (isBluetoothLedBehavior(behavior)) return bluetoothLedLabel(param1, param2) || ["Bluetooth LED", "Bluetooth"];
+          if (isBatteryLedBehavior(behavior)) return ["Battery LED", "バッテリー"];
           if (isMouseGestureBehavior(behavior)) return ["マウスジェスチャー", "マウス"];
           if (isMouseBehavior(behavior)) return deviceMouseActionLabel(behavior, param1);
           if (isKeyPressBehavior(behavior)) {
@@ -2445,6 +2454,7 @@
           if (param1 === 0) return "&bt_led BT_CLR";
           if (param1 === 4) return "&bt_led BT_CLR_ALL";
         }
+        if (isBatteryLedBehavior(behavior)) return "&battery_led";
         if (isMouseGestureBehavior(behavior)) return "&mouse_gesture";
         if (isMouseBehavior(behavior)) {
           const [label] = deviceMouseActionLabel(behavior, param1);
@@ -2516,6 +2526,7 @@
         const behaviorAliases = {
           bt: /bluetooth/i,
           btled: /bluetooth.?led/i,
+          batteryled: /battery.?led/i,
           out: /output/i,
           rgbug: /rgb.*underglow/i,
           faderlayer: /fader.*layer/i,
