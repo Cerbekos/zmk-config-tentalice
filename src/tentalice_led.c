@@ -43,13 +43,20 @@ LOG_MODULE_REGISTER(tentalice_led, CONFIG_ZMK_LOG_LEVEL);
 BUILD_ASSERT(STRIP_NUM_PIXELS == 4, "Tentalice LED indicator requires exactly four LEDs");
 
 /*
- * Four-color charging bar from index 0 to index 3 (red, yellow, green, blue at b=50).
+ * Charging bar from index 0 to index 3 (half-brightness beige on all four LEDs).
  */
+#define CHARGING_PIXEL                                                                             \
+    {                                                                                              \
+        .r = TENTALICE_BEIGE_R / 2,                                                                \
+        .g = TENTALICE_BEIGE_G / 2,                                                                \
+        .b = TENTALICE_BEIGE_B / 2,                                                                \
+    }
+
 static const struct led_rgb charging_pixels[STRIP_NUM_PIXELS] = {
-    {.r = 127, .g = 0, .b = 0},     /* index 0: red */
-    {.r = 127, .g = 117, .b = 0},   /* index 1: yellow */
-    {.r = 0, .g = 127, .b = 0},     /* index 2: green */
-    {.r = 0, .g = 0, .b = 127},     /* index 3: blue */
+    CHARGING_PIXEL,
+    CHARGING_PIXEL,
+    CHARGING_PIXEL,
+    CHARGING_PIXEL,
 };
 
 static const struct led_rgb off_pixels[STRIP_NUM_PIXELS];
