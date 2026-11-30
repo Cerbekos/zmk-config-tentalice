@@ -255,7 +255,7 @@ static void strip_work_handler(struct k_work *work) {
     }
 
     /*
-     * Yield to ZMK RGB underglow whenever a user key/macro (e.g. rlt_*/rmt_*)
+     * Yield to ZMK RGB underglow whenever a user key/macro (e.g. rlt or rmt macros)
      * turns underglow on, and resume once underglow turns back off.
      */
     if (get_underglow_state()) {
