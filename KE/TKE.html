@@ -308,6 +308,95 @@
       color: #aab2c0;
     }
 
+    .key.aml-excluded {
+      border-color: #5dd6ff;
+      border-style: solid;
+      background: linear-gradient(155deg, #21455c, #182c3d);
+      box-shadow: 0 0 0 1px rgb(93 214 255 / 35%), 0 3px 0 #111827;
+      color: #f3f7ff;
+    }
+
+    .key.aml-excluded:hover:not(:disabled) {
+      border-color: #8ee6ff;
+      background: linear-gradient(155deg, #285673, #1e374d);
+    }
+
+    .key.aml-auto-keep {
+      border-color: #6fd9a8;
+      border-style: solid;
+      background: linear-gradient(155deg, #1d3c34, #162925);
+    }
+
+    .key-badge {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgb(93 214 255 / 22%);
+      color: #9be8ff;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .key-badge.auto {
+      background: rgb(111 217 168 / 22%);
+      color: #a6f0cb;
+    }
+
+    .aml-mask-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #303846;
+      border-radius: 8px;
+      background: #1d232e;
+    }
+
+    .aml-mask-summary {
+      color: #dce4f5;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .aml-mask-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .aml-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .aml-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .aml-legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid #5dd6ff;
+      background: #21455c;
+    }
+
+    .aml-legend-swatch.auto {
+      border-color: #6fd9a8;
+      background: #1d3c34;
+    }
+
     .key-label { font-size: 13px; font-weight: 750; line-height: 1.15; white-space: pre-line; }
     .key-detail { color: #afbdd4; font-size: 9px; line-height: 1.2; }
     .key-index { position: absolute; top: 4px; left: 6px; font-size: 9px; }
@@ -545,6 +634,18 @@
     .setting-field-help { color: var(--muted); font-size: 11px; line-height: 1.45; }
     .setting-field input[type="number"] { width: 100%; }
     .setting-field input[type="range"] { width: 100%; margin: 4px 0; accent-color: #9cafff; }
+    .setting-range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 94px;
+      align-items: center;
+      gap: 8px;
+    }
+    .setting-range-row input[type="number"] {
+      padding: 6px 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
     .setting-value { color: #b6c4ff; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 750; }
     .acceleration-chart { display: block; width: 100%; height: auto; margin: 8px 0 2px; overflow: visible; }
     .acceleration-chart text, .scroll-chart text { fill: #aab6cb; font-family: inherit; font-size: 10px; }
@@ -952,7 +1053,7 @@
                 <span id="orientation-readout">センサー補正 45°</span>
               </div>
               <div id="rotation-control"></div>
-              <p class="axis-note">固定変換: X/Y軸を入れ替え、Y軸を反転。上のキーボード中央のマーカーがセンサー回転補正の角度を示します。</p>
+              <p class="axis-note">固定変換としてX/Y軸の入れ替えとY軸の反転を行います。上のキーボード中央のマーカーがセンサー回転補正の角度を示します。</p>
             </article>
 
             <section class="settings-group" aria-labelledby="acceleration-settings-heading">
@@ -1032,10 +1133,28 @@
           </div>
 
           <div class="pointing-tab-panel" id="panel-autoMouse" role="tabpanel" aria-labelledby="tab-autoMouse" data-pointing-tab="autoMouse" hidden>
+            <p class="status" id="auto-mouse-settings-status" role="status" hidden></p>
+
+            <section class="settings-group" aria-labelledby="auto-mouse-excluded-heading">
+              <h3 id="auto-mouse-excluded-heading">解除しないキー（個別選択）</h3>
+              <p class="settings-group-copy">上のキーボード図でキーをクリックすると、オートマウスレイヤー中に押しても解除しないキーを1キーずつ設定できます（飛びキー対応）。レイヤー4のマウスボタンやマウスジェスチャーは自動で維持されます。</p>
+              <div class="aml-mask-toolbar">
+                <span class="aml-mask-summary" id="auto-mouse-excluded-summary">選択中: 7キー（13, 24, 25, 33, 36, 38, 41番）</span>
+                <div class="aml-mask-actions">
+                  <button class="button" id="aml-preset-default" type="button" disabled>初期値に戻す</button>
+                  <button class="button" id="aml-preset-mods" type="button" disabled>修飾キーのみ</button>
+                  <button class="button" id="aml-preset-clear" type="button" disabled>すべて解除</button>
+                </div>
+              </div>
+              <div class="aml-legend">
+                <span><i class="aml-legend-swatch"></i>維持（クリックでオン・オフ）</span>
+                <span><i class="aml-legend-swatch auto"></i>マウス操作（自動維持）</span>
+              </div>
+            </section>
+
             <section class="settings-group" aria-labelledby="auto-mouse-settings-heading">
-              <h3 id="auto-mouse-settings-heading">オートマウスレイヤー</h3>
-              <p class="settings-group-copy">クリックでレイヤーを維持するボタン、キー操作で解除しない位置の範囲、入力後に自動解除するまでの時間を設定します。キー位置はキーマップ上の1〜42で、範囲は両端を含みます。解除しない範囲を使わない場合は開始・終了をどちらも0にしてください。</p>
-              <p class="status" id="auto-mouse-settings-status" role="status" hidden></p>
+              <h3 id="auto-mouse-settings-heading">起動ボタンと解除時間</h3>
+              <p class="settings-group-copy">クリックでレイヤーを起動・延長するボタンと、最後の入力から自動解除するまでの時間を設定します。</p>
               <div class="settings-grid" id="auto-mouse-settings-form"></div>
             </section>
           </div>
@@ -1081,6 +1200,10 @@
       const SETTINGS_LAYER_INDEX = 6;
       const LED_SETTINGS_LAYER_INDEX = 7;
       const KEYS_PER_LAYER = 42;
+      const AUTO_MOUSE_MASK_LOW_SETTING = { id: 31, storageIndex: 35, defaultValue: 0x801000 };
+      const AUTO_MOUSE_MASK_HIGH_SETTING = { id: 32, storageIndex: 36, defaultValue: 0x12901 };
+      const AUTO_MOUSE_MASK_LOW_BITS = 24;
+      const AUTO_MOUSE_LAYER_INDEX = 4;
       const LED_BRIGHTNESS_SETTING = {
         id: 34,
         storageIndex: 0,
@@ -1106,24 +1229,24 @@
         { id: 44, storageIndex: 10, group: "modifier", label: "GUI（Win / Cmd）", help: "GUI押下中の点灯色です（初期値: ライム）。", defaultValue: 0x80FF00 }
       ];
       const POINTING_SETTINGS = [
-        { id: 0, group: "rotation", label: "センサーの回転補正", help: "基板上のセンサーの向きを補正します。球を上へ動かしたときの基準方向です。", min: 0, max: 355, step: 5, unit: "°", controlType: "range", defaultValue: 45 },
-        { id: 1, group: "acceleration", label: "ゆっくり動かしたとき", help: "最小カーソル倍率。800‰なら入力の約0.8倍です。", min: 100, max: 20000, step: 50, unit: "‰", controlType: "range", defaultValue: 800 },
-        { id: 2, group: "acceleration", label: "速く動かしたとき", help: "最大カーソル倍率。3,000‰なら入力の約3倍です。", min: 100, max: 20000, step: 50, unit: "‰", controlType: "range", defaultValue: 3000 },
-        { id: 3, group: "acceleration", label: "等倍になる速さ", help: "この速度でカーソル倍率が1倍になります。単位はセンサーのcounts/秒です。", min: 100, max: 100000, step: 100, unit: "counts/秒", controlType: "range", defaultValue: 1200 },
-        { id: 4, group: "acceleration", label: "最大倍率に達する速さ", help: "この速度以上では最大カーソル倍率になります。等倍速度より大きい値にしてください。", min: 100, max: 100000, step: 100, unit: "counts/秒", controlType: "range", defaultValue: 6000 },
-        { id: 5, group: "acceleration", label: "加速カーブの形", help: "1は直線的、数字が大きいほど速く動かしたときに加速が強まります。", min: 1, max: 4, step: 1, unit: "", defaultValue: 2 },
+        { id: 0, group: "rotation", label: "センサーの回転補正", help: "基板上のセンサーの向きを補正します。球を上へ動かしたときの基準方向です。", min: 0, max: 355, sliderMin: 0, sliderMax: 355, step: 5, unit: "°", controlType: "range", defaultValue: 45 },
+        { id: 1, group: "acceleration", label: "ゆっくり動かしたとき", help: "ゆっくり動かしたときの最小カーソル倍率を設定します（800‰で入力の約0.8倍）。", min: 100, max: 20000, sliderMin: 100, sliderMax: 2000, step: 50, unit: "‰", controlType: "range", defaultValue: 800 },
+        { id: 2, group: "acceleration", label: "速く動かしたとき", help: "速く動かしたときの最大カーソル倍率を設定します（3,000‰で入力の約3倍）。", min: 100, max: 20000, sliderMin: 500, sliderMax: 6000, step: 50, unit: "‰", controlType: "range", defaultValue: 3000 },
+        { id: 3, group: "acceleration", label: "等倍になる速さ", help: "この速度でカーソル倍率が1倍になります。単位はセンサーのcounts/秒です。", min: 100, max: 100000, sliderMin: 100, sliderMax: 5000, step: 100, unit: "counts/秒", controlType: "range", defaultValue: 1200 },
+        { id: 4, group: "acceleration", label: "最大倍率に達する速さ", help: "この速度以上では最大カーソル倍率になります。等倍速度より大きい値にしてください。", min: 100, max: 100000, sliderMin: 500, sliderMax: 15000, step: 100, unit: "counts/秒", controlType: "range", defaultValue: 6000 },
+        { id: 5, group: "acceleration", label: "加速カーブの形", help: "1は直線的で、数字が大きいほど速く動かしたときの加速が強まります。", min: 1, max: 4, step: 1, unit: "", defaultValue: 2 },
         { id: 6, group: "acceleration", label: "小数の移動量を次へ持ち越す", help: "オンにすると、小さな移動が丸めで消えにくくなります。", type: "checkbox", defaultValue: 1 },
         { id: 7, group: "scroll", label: "横送りと判定する境界（横）", help: "縦に対して横移動がどの程度あれば、横スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 2 },
         { id: 8, group: "scroll", label: "横送りと判定する境界（縦）", help: "「横」÷「縦」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 6 },
         { id: 9, group: "scroll", label: "縦送りと判定する境界（縦）", help: "横に対して縦移動がどの程度あれば、縦スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 2 },
         { id: 10, group: "scroll", label: "縦送りと判定する境界（横）", help: "「縦」÷「横」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 1 },
-        { id: 13, group: "snap", label: "方向を決めるサンプル数", help: "スクロール方向の判定にまとめる入力回数。増やすと誤判定しにくくなります。", min: 1, max: 16, step: 1, unit: "回", defaultValue: 10 },
+        { id: 13, group: "snap", label: "方向を決めるサンプル数", help: "スクロール方向の判定にまとめる入力回数です。増やすと誤判定しにくくなります。", min: 1, max: 16, step: 1, unit: "回", defaultValue: 10 },
         { id: 14, group: "snap", label: "早めに判定する移動量", help: "サンプル数に達する前でも、この量を超えると方向を判定します。", min: 0, max: 100000, step: 50, unit: "counts", defaultValue: 1500 },
-        { id: 15, group: "snap", label: "方向を保つ時間", help: "一度決めたスクロール方向を保つ時間。0なら時間では解除しません。", min: 0, max: 60000, step: 10, unit: "ms", defaultValue: 200 },
+        { id: 15, group: "snap", label: "方向を保つ時間", help: "一度決めたスクロール方向を保つ時間です。0にすると時間では解除しません。", min: 0, max: 60000, step: 10, unit: "ms", defaultValue: 200 },
         { id: 16, group: "snap", label: "方向を保つ入力回数", help: "指定回数のスクロール入力が終わるまで、決めた方向を保ちます。", min: 0, max: 255, step: 1, unit: "回", defaultValue: 10 },
         { id: 17, group: "snap", label: "入力が途切れたときのリセット", help: "この時間だけ入力がないと、途中のスクロール判定をリセットします。0で無効です。", min: 0, max: 60000, step: 10, unit: "ms", defaultValue: 200 },
-        { id: 18, group: "gesture", label: "1ストロークに必要な移動量", help: "矢印1つ分として数えるボールの移動量。大きくすると誤認しにくくなります。", min: 1, max: 10000, step: 1, unit: "counts", defaultValue: 50 },
-        { id: 19, group: "gesture", label: "ジェスチャー終了の待ち時間", help: "最後のストローク後に実行するまでの待ち時間。0ならジェスチャーキーを離した時点で実行します。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 0 },
+        { id: 18, group: "gesture", label: "1ストロークに必要な移動量", help: "矢印1つ分として数えるボールの移動量です。大きくすると誤認しにくくなります。", min: 1, max: 10000, step: 1, unit: "counts", defaultValue: 50 },
+        { id: 19, group: "gesture", label: "ジェスチャー終了の待ち時間", help: "最後のストローク後に実行するまでの待ち時間です。0にするとジェスチャーキーを離した時点で実行します。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 0 },
         { id: 20, group: "gesture", label: "次のジェスチャーまでの間隔", help: "操作が実行された後、次のジェスチャーを受け付けない時間です。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 10 },
         { id: 21, group: "gesture", label: "途中のジェスチャーを破棄するまで", help: "ストローク間で入力が途切れた場合に、記録途中のジェスチャーを破棄します。0で無効です。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 400 },
         { id: 26, storageIndex: 30, group: "autoMouse", label: "左クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
@@ -1131,8 +1254,6 @@
         { id: 28, storageIndex: 32, group: "autoMouse", label: "中クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 29, storageIndex: 33, group: "autoMouse", label: "追加ボタン4", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 30, storageIndex: 34, group: "autoMouse", label: "追加ボタン5", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
-        { id: 31, storageIndex: 35, group: "autoMouse", label: "解除しないキー位置（開始）", help: "この位置から終了位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 1 },
-        { id: 32, storageIndex: 36, group: "autoMouse", label: "解除しないキー位置（終了）", help: "開始位置からこの位置までのキーを押しても、レイヤーを解除しません。", min: 0, max: 42, step: 1, unit: "番", defaultValue: 30 },
         { id: 33, storageIndex: 37, group: "autoMouse", label: "自動解除までの時間", help: "トラックボールや対象クリックの最後の入力から解除するまでの時間です。", min: 100, max: 60000, step: 100, unit: "ms", defaultValue: 2000 }
       ];
       const GESTURE_PATTERNS = [
@@ -1450,6 +1571,7 @@
         saveButton: document.getElementById("save-button"),
         status: document.getElementById("status"),
         layerTabs: document.getElementById("layer-tabs"),
+        keyCount: document.getElementById("key-count"),
         keyboardScroll: document.getElementById("keyboard-scroll"),
         keyboardViewport: document.getElementById("keyboard-viewport"),
         keyboardStage: document.getElementById("keyboard-stage"),
@@ -1480,6 +1602,10 @@
         gestureSettingsForm: document.getElementById("gesture-settings-form"),
         autoMouseSettingsForm: document.getElementById("auto-mouse-settings-form"),
         autoMouseSettingsStatus: document.getElementById("auto-mouse-settings-status"),
+        autoMouseExcludedSummary: document.getElementById("auto-mouse-excluded-summary"),
+        amlPresetDefault: document.getElementById("aml-preset-default"),
+        amlPresetMods: document.getElementById("aml-preset-mods"),
+        amlPresetClear: document.getElementById("aml-preset-clear"),
         ledSettingsStatus: document.getElementById("led-settings-status"),
         ledBrightnessForm: document.getElementById("led-brightness-form"),
         ledLayerColorsForm: document.getElementById("led-layer-colors-form"),
@@ -1571,6 +1697,7 @@
         jp_hanzen: jp_hanzen { compatible = "zmk,behavior-macro"; #binding-cells = <0>; label = "JP_HANZEN"; bindings = <&kp GRAVE>; };
         `),
         device: null,
+        activeTab: "keymap",
         candidateList: "zmk",
         dirty: false
       };
@@ -1605,6 +1732,7 @@
       }
 
       const pointingSettingControls = new Map();
+      const pointingRangeControls = new Map();
       const gesturePatternControls = new Map();
       const gestureActionControls = new Map();
       const settingsFormByGroup = new Map([
@@ -1616,12 +1744,19 @@
         ["autoMouse", elements.autoMouseSettingsForm]
       ]);
 
+      function clampSliderValue(setting, value) {
+        const sMin = setting.sliderMin ?? setting.min;
+        const sMax = setting.sliderMax ?? setting.max;
+        return Math.max(sMin, Math.min(sMax, value));
+      }
+
       function buildPointingSettingsControls() {
         for (const setting of POINTING_SETTINGS) {
-          const label = document.createElement("label");
-          label.className = `setting-field${setting.type === "checkbox" ? " checkbox" : ""}`;
+          const isRange = setting.controlType === "range";
+          const field = document.createElement(isRange ? "div" : "label");
+          field.className = `setting-field${setting.type === "checkbox" ? " checkbox" : ""}`;
           const input = document.createElement("input");
-          input.type = setting.type || setting.controlType || "number";
+          input.type = setting.type === "checkbox" ? "checkbox" : "number";
           input.dataset.settingId = String(setting.id);
           if (setting.type === "checkbox") {
             input.setAttribute("aria-label", setting.label);
@@ -1632,13 +1767,13 @@
             const help = document.createElement("span");
             help.className = "setting-field-help";
             help.textContent = setting.help;
-            label.append(input, title, help);
+            field.append(input, title, help);
           } else {
             input.min = String(setting.min);
             input.max = String(setting.max);
             input.step = String(setting.step);
             input.value = String(setting.defaultValue);
-            input.setAttribute("aria-label", setting.label);
+            input.setAttribute("aria-label", isRange ? `${setting.label}（数値入力）` : setting.label);
             const title = document.createElement("span");
             title.className = "setting-field-title";
             title.textContent = setting.label;
@@ -1647,7 +1782,41 @@
             help.textContent = setting.help;
             const value = document.createElement("output");
             value.className = "setting-value";
-            label.append(title, input, value, help);
+
+            if (isRange) {
+              const rangeInput = document.createElement("input");
+              rangeInput.type = "range";
+              rangeInput.min = String(setting.sliderMin ?? setting.min);
+              rangeInput.max = String(setting.sliderMax ?? setting.max);
+              rangeInput.step = String(setting.step);
+              rangeInput.value = String(clampSliderValue(setting, setting.defaultValue));
+              rangeInput.setAttribute("aria-label", setting.label);
+              const row = document.createElement("div");
+              row.className = "setting-range-row";
+              row.append(rangeInput, input);
+              field.append(title, row, value, help);
+              pointingRangeControls.set(setting.id, rangeInput);
+
+              rangeInput.addEventListener("input", () => {
+                input.value = rangeInput.value;
+                value.textContent = formatPointingSetting(setting, Number(rangeInput.value));
+                updatePointingVisualization();
+              });
+              rangeInput.addEventListener("change", () => {
+                input.value = rangeInput.value;
+                const generation = nextSettingGeneration(setting.id);
+                enqueueSettingUpdate(() => savePointingSetting(setting, input, rangeInput.value, generation));
+              });
+              input.addEventListener("input", () => {
+                const parsed = input.value.trim() === "" ? Number.NaN : Number(input.value);
+                if (Number.isFinite(parsed)) {
+                  rangeInput.value = String(clampSliderValue(setting, parsed));
+                }
+              });
+            } else {
+              field.append(title, input, value, help);
+            }
+
             input.addEventListener("input", updatePointingVisualization);
             input.addEventListener("input", () => {
               const parsed = input.value.trim() === "" ? Number.NaN : Number(input.value);
@@ -1655,14 +1824,12 @@
                 ? formatPointingSetting(setting, parsed)
                 : "—";
             });
-            if (input.type === "number") {
-              input.addEventListener("keydown", (event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  input.blur();
-                }
-              });
-            }
+            input.addEventListener("keydown", (event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                input.blur();
+              }
+            });
             value.textContent = formatPointingSetting(setting, setting.defaultValue);
           }
           input.addEventListener("change", () => {
@@ -1670,7 +1837,7 @@
             const generation = nextSettingGeneration(setting.id);
             enqueueSettingUpdate(() => savePointingSetting(setting, input, rawValue, generation));
           });
-          settingsFormByGroup.get(setting.group).append(label);
+          settingsFormByGroup.get(setting.group).append(field);
           pointingSettingControls.set(setting.id, input);
         }
 
@@ -1720,6 +1887,181 @@
       function settingsLayer(device = state.device) {
         return device?.keymap?.layers[SETTINGS_LAYER_INDEX] || null;
       }
+
+      function isAutoMouseMaskSupported(device = state.device) {
+        if (!settingsLayer(device)) return false;
+        const behavior = settingBehavior(device);
+        if (!behavior) return false;
+        const param1Descriptions = (behavior.metadata || []).flatMap((set) => set.param1 || []);
+        const param2Descriptions = (behavior.metadata || []).flatMap((set) => set.param2 || []);
+        const idSupported = !param1Descriptions.length || [31, 32].every((id) =>
+          param1Descriptions.some((description) => {
+            if (description.constant !== undefined) return description.constant === id;
+            if (description.range) {
+              return id >= (description.range.min ?? 0) && id <= (description.range.max ?? 0);
+            }
+            return false;
+          })
+        );
+        const valueSupported = !param2Descriptions.length || param2Descriptions.some((description) =>
+          Boolean(description.range && (description.range.max ?? 0) >= 0xFFFFFF)
+        );
+        return idSupported && valueSupported;
+      }
+
+      function storedAutoMouseMask(device = state.device) {
+        const low = storedPointingSettingValue(device, AUTO_MOUSE_MASK_LOW_SETTING) & 0xFFFFFF;
+        const high = storedPointingSettingValue(device, AUTO_MOUSE_MASK_HIGH_SETTING) & 0x3FFFF;
+        return { low, high };
+      }
+
+      function isKeyExcludedFromAutoMouse(keyIndex, mask) {
+        if (keyIndex < AUTO_MOUSE_MASK_LOW_BITS) {
+          return Boolean(mask.low & (1 << keyIndex));
+        }
+        return Boolean(mask.high & (1 << (keyIndex - AUTO_MOUSE_MASK_LOW_BITS)));
+      }
+
+      function isAutoMouseBuiltInKeepKey(keyIndex, device = state.device) {
+        const layer = device?.keymap?.layers[AUTO_MOUSE_LAYER_INDEX];
+        const binding = layer?.bindings[keyIndex];
+        if (!binding) return false;
+        const behavior = device.behaviors.get(binding.behaviorId);
+        if (!behavior) return false;
+        if (isMouseGestureBehavior(behavior)) return true;
+        if (!isMouseBehavior(behavior)) return false;
+        const behaviorName = normalizeBehaviorName([
+          behavior.displayName, behavior.name, behavior.label, behavior.behaviorName
+        ].filter(Boolean).join(" "));
+        return /button|click|mousekey|mkp/.test(behaviorName);
+      }
+
+      function detectModifierKeyMask(device = state.device) {
+        const fallback = { low: 0x801000, high: 0x12801 };
+        const layer0 = device?.keymap?.layers[0];
+        if (!device?.loaded || !layer0) return fallback;
+        const modKeycodes = new Set([
+          "LEFT_CONTROL", "RIGHT_CONTROL", "LEFT_SHIFT", "RIGHT_SHIFT",
+          "LEFT_ALT", "RIGHT_ALT", "LEFT_GUI", "RIGHT_GUI"
+        ]);
+        let low = 0;
+        let high = 0;
+        layer0.bindings.forEach((binding, index) => {
+          const behavior = device.behaviors.get(binding.behaviorId);
+          if (!behavior) return;
+          const isModTap = /hold.?tap|mod.?tap/i.test(behavior.displayName) &&
+            !layerBehaviorForName(behavior.displayName);
+          const isModKey = isKeyPressBehavior(behavior) &&
+            modKeycodes.has(decodeDeviceKeycode(binding.param1).code);
+          if (isModTap || isModKey) {
+            if (index < AUTO_MOUSE_MASK_LOW_BITS) {
+              low |= (1 << index);
+            } else if (index < KEYS_PER_LAYER) {
+              high |= (1 << (index - AUTO_MOUSE_MASK_LOW_BITS));
+            }
+          }
+        });
+        return (low || high) ? { low, high } : fallback;
+      }
+
+      function updateAutoMouseMaskControls(device = state.device) {
+        const mask = storedAutoMouseMask(device);
+        const excludedNumbers = [];
+        for (let i = 0; i < KEYS_PER_LAYER; i++) {
+          if (isKeyExcludedFromAutoMouse(i, mask)) excludedNumbers.push(i + 1);
+        }
+        elements.autoMouseExcludedSummary.textContent = excludedNumbers.length
+          ? `選択中: ${excludedNumbers.length}キー（${excludedNumbers.join(", ")}番）`
+          : "選択中: なし（マウス操作以外の全キーで解除）";
+        const canEdit = Boolean(device?.loaded && !device.applying && !device.restoring &&
+          isAutoMouseMaskSupported(device));
+        elements.amlPresetDefault.disabled = !canEdit;
+        elements.amlPresetMods.disabled = !canEdit;
+        elements.amlPresetClear.disabled = !canEdit;
+      }
+
+      async function applyAutoMouseExcludedMask(nextLow, nextHigh, statusMessage) {
+        const device = state.device;
+        const layer = settingsLayer(device);
+        const behaviorId = settingBehaviorId(device);
+        if (!device?.loaded || !layer || device.applying || device.restoring ||
+            behaviorId === null || !isAutoMouseMaskSupported(device)) {
+          updateAutoMouseMaskControls(device);
+          renderKeyboard();
+          return;
+        }
+        const lowValue = nextLow & 0xFFFFFF;
+        const highValue = nextHigh & 0x3FFFF;
+        try {
+          const current = storedAutoMouseMask(device);
+          if (current.low !== lowValue) {
+            await writeDeviceLayerBinding(layer, AUTO_MOUSE_MASK_LOW_SETTING.storageIndex, {
+              behaviorId,
+              param1: AUTO_MOUSE_MASK_LOW_SETTING.id,
+              param2: lowValue
+            });
+          }
+          if (current.high !== highValue) {
+            await writeDeviceLayerBinding(layer, AUTO_MOUSE_MASK_HIGH_SETTING.storageIndex, {
+              behaviorId,
+              param1: AUTO_MOUSE_MASK_HIGH_SETTING.id,
+              param2: highValue
+            });
+          }
+          updateAutoMouseMaskControls(device);
+          renderKeyboard();
+          setSettingsStatus(`${statusMessage} 保存してください。`, "success", "autoMouse");
+        } catch (error) {
+          updateAutoMouseMaskControls(device);
+          renderKeyboard();
+          setSettingsStatus(`除外キー設定を適用できませんでした: ${error.message}`, "error", "autoMouse");
+        }
+      }
+
+      function toggleAutoMouseExcludedKey(keyIndex) {
+        const device = state.device;
+        if (!device?.loaded || device.applying || device.restoring ||
+            !isAutoMouseMaskSupported(device)) {
+          return;
+        }
+        const mask = storedAutoMouseMask(device);
+        let nextLow = mask.low;
+        let nextHigh = mask.high;
+        let nowExcluded;
+        if (keyIndex < AUTO_MOUSE_MASK_LOW_BITS) {
+          nextLow = (mask.low ^ (1 << keyIndex)) >>> 0;
+          nowExcluded = Boolean(nextLow & (1 << keyIndex));
+        } else {
+          const bit = 1 << (keyIndex - AUTO_MOUSE_MASK_LOW_BITS);
+          nextHigh = (mask.high ^ bit) >>> 0;
+          nowExcluded = Boolean(nextHigh & bit);
+        }
+        const action = nowExcluded ? "解除しないキーに追加しました。" : "解除しないキーから外しました。";
+        enqueueSettingUpdate(() =>
+          applyAutoMouseExcludedMask(nextLow, nextHigh, `キー ${keyIndex + 1} を${action}`)
+        );
+      }
+
+      elements.amlPresetDefault.addEventListener("click", () => {
+        enqueueSettingUpdate(() =>
+          applyAutoMouseExcludedMask(
+            AUTO_MOUSE_MASK_LOW_SETTING.defaultValue,
+            AUTO_MOUSE_MASK_HIGH_SETTING.defaultValue,
+            "解除しないキーを初期値に戻しました。"
+          )
+        );
+      });
+      elements.amlPresetMods.addEventListener("click", () => {
+        const { low, high } = detectModifierKeyMask(state.device);
+        enqueueSettingUpdate(() =>
+          applyAutoMouseExcludedMask(low, high, "修飾キーのみを解除しないキーに設定しました。")
+        );
+      });
+      elements.amlPresetClear.addEventListener("click", () => {
+        enqueueSettingUpdate(() =>
+          applyAutoMouseExcludedMask(0, 0, "解除しないキーをすべて解除しました。")
+        );
+      });
 
       function ledSettingsLayer(device = state.device) {
         return device?.keymap?.layers[LED_SETTINGS_LAYER_INDEX] || null;
@@ -2303,16 +2645,20 @@
       function syncPointingSettingControl(setting, device = state.device) {
         const input = pointingSettingControls.get(setting.id);
         if (!input) return;
+        const rangeInput = pointingRangeControls.get(setting.id);
         const layer = settingsLayer(device);
         const baseEnabled = Boolean(device?.loaded && layer && !device.applying && !device.restoring);
         const supported = baseEnabled && isPointingSettingSupported(device, setting);
         input.disabled = !supported;
+        if (rangeInput) rangeInput.disabled = !supported;
         const storedValue = storedPointingSettingValue(device, setting);
         if (setting.type === "checkbox") {
           input.checked = storedValue !== 0;
         } else {
           input.value = String(storedValue);
-          const value = input.parentElement.querySelector(".setting-value");
+          if (rangeInput) rangeInput.value = String(clampSliderValue(setting, storedValue));
+          const field = input.closest(".setting-field");
+          const value = field?.querySelector(".setting-value");
           if (value) value.textContent = formatPointingSetting(setting, storedValue);
         }
       }
@@ -2334,11 +2680,12 @@
         }
         const autoMouseSettings = POINTING_SETTINGS.filter((item) => item.group === "autoMouse");
         const autoMouseSupported = !device?.loaded || !layer ||
-          autoMouseSettings.every((item) => isPointingSettingSupported(device, item));
+          (autoMouseSettings.every((item) => isPointingSettingSupported(device, item)) &&
+            isAutoMouseMaskSupported(device));
         if (device?.loaded && layer && !autoMouseSupported) {
           const maxId = maxSupportedSettingId(device);
           elements.autoMouseSettingsStatus.textContent =
-            `接続中のファームウェアはオートマウスレイヤー設定に未対応です（対応設定ID上限: ${maxId ?? "不明"}）。最新のファームウェア（v2-10以降）を書き込んでから接続してください。`;
+            `接続中のファームウェアは最新のオートマウス除外キー設定に未対応です（対応設定ID上限: ${maxId ?? "不明"}）。最新のファームウェアを書き込んでから接続してください。`;
           elements.autoMouseSettingsStatus.className = "status error";
           elements.autoMouseSettingsStatus.hidden = false;
         } else {
@@ -2346,6 +2693,7 @@
           elements.autoMouseSettingsStatus.className = "status";
           elements.autoMouseSettingsStatus.hidden = true;
         }
+        updateAutoMouseMaskControls(device);
         for (const gesture of GESTURE_SETTINGS) {
           const pattern = gesturePatternControls.get(gesture.id);
           const action = gestureActionControls.get(gesture.id);
@@ -2417,21 +2765,13 @@
         const currentMax = storedPointingSettingValue(device, settingById(2));
         const currentThreshold = storedPointingSettingValue(device, settingById(3));
         const currentSpeedMax = storedPointingSettingValue(device, settingById(4));
-        const currentExitStart = storedPointingSettingValue(device, settingById(31));
-        const currentExitEnd = storedPointingSettingValue(device, settingById(32));
         if ((setting.id === 1 && value > currentMax) ||
             (setting.id === 2 && value < currentMin) ||
             (setting.id === 3 && value >= currentSpeedMax) ||
-            (setting.id === 4 && value <= currentThreshold) ||
-            (setting.id === 31 && value > 0 && currentExitEnd > 0 &&
-              value > currentExitEnd) ||
-            (setting.id === 32 && value > 0 && currentExitStart > 0 &&
-              value < currentExitStart)) {
+            (setting.id === 4 && value <= currentThreshold)) {
           setSettingsStatus(setting.id <= 2
             ? "加速の最小倍率は最大倍率以下にしてください。"
-            : setting.id <= 4
-              ? "最大倍率に達する速さは、等倍になる速さより大きくしてください。"
-              : "解除しないキー位置は開始・終了を両方0にするか、開始を終了以下にしてください。",
+            : "最大倍率に達する速さは、等倍になる速さより大きくしてください。",
           "error",
           statusTarget);
           syncIfLatest();
@@ -3355,6 +3695,15 @@
 
       function renderKeyboard() {
         elements.keyboard.replaceChildren();
+        const isAutoMouseMode = state.activeTab === "autoMouse";
+        const amlMask = isAutoMouseMode ? storedAutoMouseMask(state.device) : null;
+        const canEditAmlMask = Boolean(isAutoMouseMode && state.device?.loaded &&
+          !state.device.applying && !state.device.restoring && isAutoMouseMaskSupported(state.device));
+        if (elements.keyCount) {
+          elements.keyCount.textContent = isAutoMouseMode
+            ? "除外キー選択モード · キーをクリックで切替"
+            : "Tentalice · 42キー";
+        }
         const layer = state.device?.keymap?.layers[state.activeLayer] ?? state.layers[state.activeLayer];
         const bindings = layer?.bindings ?? Array(KEYS_PER_LAYER).fill(null);
 
@@ -3364,9 +3713,13 @@
           const bindingValue = binding ? state.device ? deviceBindingKey(binding) : binding.value : "";
           const bindingDisplay = binding ? deviceBindingDisplay(bindingValue) : "";
           const [label, detail] = binding ? bindingLabel(bindingValue) : ["", ""];
+          const isAmlExcluded = isAutoMouseMode && isKeyExcludedFromAutoMouse(index, amlMask);
+          const isAmlAutoKeep = isAutoMouseMode && isAutoMouseBuiltInKeepKey(index, state.device);
           key.type = "button";
-          key.disabled = !binding || Boolean(state.device?.applying);
-          key.className = `key${!binding ? " placeholder" : bindingValue === "&trans" || label === "Trans" ? " transparent" : ""}${state.selectedKey === index ? " selected" : ""}`;
+          key.disabled = isAutoMouseMode
+            ? !canEditAmlMask
+            : (!binding || Boolean(state.device?.applying));
+          key.className = `key${!binding ? " placeholder" : bindingValue === "&trans" || label === "Trans" ? " transparent" : ""}${!isAutoMouseMode && state.selectedKey === index ? " selected" : ""}${isAmlExcluded ? " aml-excluded" : isAmlAutoKeep ? " aml-auto-keep" : ""}`;
           const rightHalfOffset = position.x >= RIGHT_HALF_START ? RIGHT_HALF_OFFSET : 0;
           key.style.left = `${position.x * KEY_UNIT + rightHalfOffset}px`;
           key.style.top = `${position.y * KEY_UNIT}px`;
@@ -3374,13 +3727,39 @@
           key.style.height = `${position.h * KEY_UNIT}px`;
           key.style.transformOrigin = `${(position.rx - position.x) * KEY_UNIT}px ${(position.ry - position.y) * KEY_UNIT}px`;
           key.style.transform = `rotate(${position.r}deg)`;
-          key.title = binding
-            ? `キー ${index + 1}: ${state.device ? `${label} (${bindingDisplay})` : bindingValue}${detail ? ` · ${detail}` : ""}`
-            : `キー ${index + 1}`;
+          if (isAutoMouseMode) {
+            const stateText = isAmlExcluded
+              ? "維持（クリックで解除対象に戻す）"
+              : isAmlAutoKeep
+                ? "マウス操作（自動維持）"
+                : "解除対象（クリックで維持に追加）";
+            key.title = `キー ${index + 1}${label ? ` (${label.replaceAll("\n", " / ")})` : ""}: ${stateText}`;
+            key.setAttribute("aria-pressed", String(isAmlExcluded));
+          } else {
+            key.title = binding
+              ? `キー ${index + 1}: ${state.device ? `${label} (${bindingDisplay})` : bindingValue}${detail ? ` · ${detail}` : ""}`
+              : `キー ${index + 1}`;
+          }
           key.setAttribute("aria-label", key.title);
           key.innerHTML = `<span class="key-index">${index + 1}</span><span class="key-label"></span><span class="key-detail"></span>`;
           key.querySelector(".key-label").textContent = label;
           key.querySelector(".key-detail").textContent = detail;
+          if (isAmlExcluded) {
+            const badge = document.createElement("span");
+            badge.className = "key-badge";
+            badge.textContent = "維持";
+            key.append(badge);
+          } else if (isAmlAutoKeep) {
+            const badge = document.createElement("span");
+            badge.className = "key-badge auto";
+            badge.textContent = "マウス";
+            key.append(badge);
+          }
+          if (isAutoMouseMode) {
+            key.addEventListener("click", () => toggleAutoMouseExcludedKey(index));
+            elements.keyboard.append(key);
+            return;
+          }
           if (!binding) {
             elements.keyboard.append(key);
             return;
@@ -4307,6 +4686,8 @@
       window.addEventListener("resize", fitKeyboardStage);
 
       function setActiveEditorTab(tabId, { focus = false } = {}) {
+        const previousTab = state.activeTab;
+        state.activeTab = tabId;
         const isKeymap = tabId === "keymap";
         elements.keymapTabPanel.hidden = !isKeymap;
         elements.pointingSettingsPanel.hidden = isKeymap;
@@ -4323,6 +4704,9 @@
           tab.setAttribute("aria-selected", String(selected));
           tab.tabIndex = selected ? 0 : -1;
           if (selected && focus) tab.focus();
+        }
+        if (previousTab === "autoMouse" || tabId === "autoMouse") {
+          renderKeyboard();
         }
       }
 

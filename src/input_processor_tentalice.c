@@ -30,6 +30,10 @@ bool tentalice_mouse_gesture_enabled(void);
 #define AUTO_MOUSE_IDLE_MS 200
 #define AUTO_MOUSE_MIN_TIMEOUT_MS 100
 #define AUTO_MOUSE_MAX_TIMEOUT_MS 60000
+#define AUTO_MOUSE_MASK_LOW_BITS 24
+#define AUTO_MOUSE_KEY_COUNT 42
+#define AUTO_MOUSE_DEFAULT_EXCLUDED_LOW 0x801000U
+#define AUTO_MOUSE_DEFAULT_EXCLUDED_HIGH 0x12901U
 
 enum setting_id {
     SETTING_ROTATION = 0,
@@ -63,8 +67,8 @@ enum setting_id {
     SETTING_AUTO_MOUSE_BUTTON_3,
     SETTING_AUTO_MOUSE_BUTTON_4,
     SETTING_AUTO_MOUSE_BUTTON_5,
-    SETTING_AUTO_MOUSE_EXCLUDED_START,
-    SETTING_AUTO_MOUSE_EXCLUDED_END,
+    SETTING_AUTO_MOUSE_EXCLUDED_MASK_LOW,
+    SETTING_AUTO_MOUSE_EXCLUDED_MASK_HIGH,
     SETTING_AUTO_MOUSE_TIMEOUT,
 };
 
@@ -290,11 +294,17 @@ static int auto_mouse_event_listener(const zmk_event_t *eh) {
             return ZMK_EV_EVENT_BUBBLE;
         }
         auto_mouse.last_keypress = (uint32_t)position->timestamp;
-        uint32_t start = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_START, 1), 0, 42);
-        uint32_t end = CLAMP(setting_value(SETTING_AUTO_MOUSE_EXCLUDED_END, 30), 0, 42);
-        bool position_is_excluded = start > 0 && end > 0 && start <= end &&
-                                    position->position >= start - 1 &&
-                                    position->position <= end - 1;
+        uint32_t low_mask = setting_value(SETTING_AUTO_MOUSE_EXCLUDED_MASK_LOW,
+                                          AUTO_MOUSE_DEFAULT_EXCLUDED_LOW);
+        uint32_t high_mask = setting_value(SETTING_AUTO_MOUSE_EXCLUDED_MASK_HIGH,
+                                           AUTO_MOUSE_DEFAULT_EXCLUDED_HIGH);
+        bool position_is_excluded = false;
+        if (position->position < AUTO_MOUSE_MASK_LOW_BITS) {
+            position_is_excluded = (low_mask & BIT(position->position)) != 0;
+        } else if (position->position < AUTO_MOUSE_KEY_COUNT) {
+            position_is_excluded =
+                (high_mask & BIT(position->position - AUTO_MOUSE_MASK_LOW_BITS)) != 0;
+        }
         if (auto_mouse.wanted_active && !position_is_excluded) {
             auto_mouse.wanted_active = false;
             k_work_cancel_delayable(&auto_mouse.timeout_work);
