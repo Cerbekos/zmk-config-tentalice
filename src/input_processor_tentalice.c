@@ -25,7 +25,18 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 bool tentalice_mouse_gesture_enabled(void);
 
 #define SETTINGS_LAYER 6
+#define EXTRA_SETTINGS_LAYER 7
 #define GESTURE_ACTION_BASE 26
+#define GESTURE_PRIMARY_COUNT 4
+#define GESTURE_TOTAL_COUNT 12
+#define EXTRA_GESTURE_PATTERN_BASE 11
+#define EXTRA_GESTURE_ACTION_BASE 19
+#define EXTRA_GESTURE_SETTING_BASE 45
+#define SNAP_SAMPLES_FIXED 10
+#define SNAP_IMMEDIATE_FIXED 1500
+#define SNAP_LOCK_MS_FIXED 200
+#define SNAP_LOCK_EVENTS_FIXED 10
+#define SNAP_IDLE_MS_FIXED 200
 #define AUTO_MOUSE_LAYER 4
 #define AUTO_MOUSE_IDLE_MS 200
 #define AUTO_MOUSE_MIN_TIMEOUT_MS 100
@@ -124,15 +135,20 @@ struct auto_mouse_manager {
 
 static struct auto_mouse_manager auto_mouse;
 
-static uint32_t setting_value(uint8_t id, uint32_t fallback) {
-    uint16_t binding_index = id < GESTURE_ACTION_BASE ? id : id + 4;
+static uint32_t layer_setting_value(uint8_t layer, uint16_t binding_index, uint8_t id,
+                                    uint32_t fallback) {
     const struct zmk_behavior_binding *binding =
-        zmk_keymap_get_layer_binding_at_idx(SETTINGS_LAYER, binding_index);
+        zmk_keymap_get_layer_binding_at_idx(layer, binding_index);
     if (!binding || !binding->behavior_dev ||
         strcmp(binding->behavior_dev, "tentalice_setting") || binding->param1 != id) {
         return fallback;
     }
     return binding->param2;
+}
+
+static uint32_t setting_value(uint8_t id, uint32_t fallback) {
+    uint16_t binding_index = id < GESTURE_ACTION_BASE ? id : id + 4;
+    return layer_setting_value(SETTINGS_LAYER, binding_index, id, fallback);
 }
 
 static void auto_mouse_schedule_state(void) {
@@ -336,14 +352,30 @@ ZMK_SUBSCRIPTION(tentalice_auto_mouse, zmk_position_state_changed);
 ZMK_SUBSCRIPTION(tentalice_auto_mouse, zmk_layer_state_changed);
 
 static void gesture_invoke(struct processor_data *data) {
-    static const uint8_t ids[] = {SETTING_GESTURE_LEFT, SETTING_GESTURE_RIGHT,
-                                  SETTING_GESTURE_DOWN, SETTING_GESTURE_UP};
+    static const uint8_t primary_ids[GESTURE_PRIMARY_COUNT] = {
+        SETTING_GESTURE_LEFT, SETTING_GESTURE_RIGHT, SETTING_GESTURE_DOWN, SETTING_GESTURE_UP};
     if (!data->gesture_length) {
         return;
     }
-    uint32_t encoded = 0;
-    for (size_t i = 0; i < ARRAY_SIZE(ids); i++) {
-        encoded = setting_value(ids[i], i + 1);
+    for (size_t i = 0; i < GESTURE_TOTAL_COUNT; i++) {
+        uint32_t encoded;
+        uint8_t action_layer;
+        uint16_t action_slot;
+        if (i < GESTURE_PRIMARY_COUNT) {
+            encoded = setting_value(primary_ids[i], i + 1);
+            action_layer = SETTINGS_LAYER;
+            action_slot = GESTURE_ACTION_BASE + i;
+        } else {
+            size_t extra = i - GESTURE_PRIMARY_COUNT;
+            encoded = layer_setting_value(EXTRA_SETTINGS_LAYER,
+                                          (uint16_t)(EXTRA_GESTURE_PATTERN_BASE + extra),
+                                          (uint8_t)(EXTRA_GESTURE_SETTING_BASE + extra), 0);
+            action_layer = EXTRA_SETTINGS_LAYER;
+            action_slot = (uint16_t)(EXTRA_GESTURE_ACTION_BASE + extra);
+        }
+        if (!encoded) {
+            continue;
+        }
         uint8_t expected[4] = {0};
         uint8_t expected_len = 0;
         while (encoded && expected_len < ARRAY_SIZE(expected)) {
@@ -355,7 +387,7 @@ static void gesture_invoke(struct processor_data *data) {
             continue;
         }
         const struct zmk_behavior_binding *binding =
-            zmk_keymap_get_layer_binding_at_idx(SETTINGS_LAYER, GESTURE_ACTION_BASE + i);
+            zmk_keymap_get_layer_binding_at_idx(action_layer, action_slot);
         if (!binding || !binding->behavior_dev) {
             break;
         }
@@ -485,7 +517,7 @@ static int handle_scroll_snap(struct processor_data *data, struct input_event *e
         return ZMK_INPUT_PROC_CONTINUE;
     }
     uint32_t now = k_uptime_get_32();
-    uint32_t idle_timeout = setting_value(SETTING_SNAP_IDLE_MS, 200);
+    uint32_t idle_timeout = SNAP_IDLE_MS_FIXED;
     if (idle_timeout && data->snap_last_event && now - data->snap_last_event >= idle_timeout) {
         data->snap_x = data->snap_y = 0;
         data->snap_remainder_x = data->snap_remainder_y = 0;
@@ -495,7 +527,7 @@ static int handle_scroll_snap(struct processor_data *data, struct input_event *e
         data->snap_lock_expires = 0;
     }
     data->snap_last_event = now;
-    uint32_t required = CLAMP(setting_value(SETTING_SNAP_SAMPLES, 10), 1, 16);
+    uint32_t required = SNAP_SAMPLES_FIXED;
     if (data->snap_capacity != required) {
         data->snap_capacity = required;
         data->snap_x = data->snap_y = 0;
@@ -529,7 +561,7 @@ static int handle_scroll_snap(struct processor_data *data, struct input_event *e
     data->snap_remainder_y += incoming_y;
     data->snap_head = (data->snap_head + 1) % required;
 
-    uint32_t immediate = setting_value(SETTING_SNAP_IMMEDIATE, 1500);
+    uint32_t immediate = SNAP_IMMEDIATE_FIXED;
     if (data->snap_samples < required && data->snap_x <= immediate && data->snap_y <= immediate) {
         event->value = 0;
         event->sync = false;
@@ -561,8 +593,8 @@ static int handle_scroll_snap(struct processor_data *data, struct input_event *e
     }
     event->value = output;
 
-    uint32_t lock_ms = setting_value(SETTING_SNAP_LOCK_MS, 200);
-    uint16_t lock_events = setting_value(SETTING_SNAP_LOCK_EVENTS, 10);
+    uint32_t lock_ms = SNAP_LOCK_MS_FIXED;
+    uint16_t lock_events = SNAP_LOCK_EVENTS_FIXED;
     if (lock_active) {
         if (detected_direction == data->snap_lock_direction) {
             data->snap_lock_expires = lock_ms ? now + lock_ms : 0;

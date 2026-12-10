@@ -590,6 +590,19 @@
       font-size: 12px;
       line-height: 1.55;
     }
+    .orientation-layout {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+    .orientation-dial {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex: 0 0 96px;
+    }
+    .orientation-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .orientation-readout {
       display: flex;
       align-items: center;
@@ -696,6 +709,7 @@
       border-radius: 8px;
       background: #1d232e;
     }
+    .gesture-setting-title { color: #e8ecf5; font-size: 12px; font-weight: 700; }
     .gesture-setting label { color: #dce3f1; font-size: 12px; }
     .gesture-setting .gesture-action { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .gesture-setting .gesture-action input { width: 100%; }
@@ -914,7 +928,7 @@
             <rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/>
             <path d="M4.5 6.5h1M7.5 6.5h1M10.5 6.5h1M4.5 9.5h7"/>
           </svg>
-          <span class="side-nav-title">キー候補</span>
+          <span class="side-nav-title">キーマッピング</span>
         </button>
         <div class="side-nav-divider" aria-hidden="true"></div>
         <div class="side-nav-group-label" aria-hidden="true">トラックボール設定</div>
@@ -958,9 +972,9 @@
       </nav>
 
       <div class="editor-content">
-        <section class="panel" aria-labelledby="keyboard-heading">
+        <section class="panel" id="keyboard-panel" aria-labelledby="keyboard-heading">
           <div class="section-heading">
-            <h2 id="keyboard-heading">キーボード</h2>
+            <h2 id="keyboard-heading">キーマップ</h2>
             <span class="hint" id="key-count">Tentalice · 42キー</span>
           </div>
           <nav class="layer-tabs" id="layer-tabs" aria-label="レイヤー"></nav>
@@ -1047,13 +1061,27 @@
           <div class="pointing-tab-panel" id="panel-pointer" role="tabpanel" aria-labelledby="tab-pointer" data-pointing-tab="pointer" hidden>
             <article class="pointing-card" aria-labelledby="orientation-heading">
               <h3 id="orientation-heading">ボールの角度</h3>
-              <p class="pointing-card-copy">センサーの取り付け角度を補正した後、固定の軸変換を行います。角度は上のキーボード中央のダイヤルで確認できます。</p>
+              <p class="pointing-card-copy">センサーの取り付け角度を補正した後、固定の軸変換を行います。角度は左のダイヤルで確認できます。</p>
               <div class="orientation-readout">
                 <span class="orientation-status-dot" aria-hidden="true"></span>
                 <span id="orientation-readout">センサー補正 45°</span>
               </div>
-              <div id="rotation-control"></div>
-              <p class="axis-note">固定変換としてX/Y軸の入れ替えとY軸の反転を行います。上のキーボード中央のマーカーがセンサー回転補正の角度を示します。</p>
+              <div class="orientation-layout">
+                <div class="orientation-dial" aria-hidden="true">
+                  <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="46" fill="#20252e" stroke="#3b414b" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="37" fill="#252a35" stroke="#3b414b" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="28" fill="none" stroke="#343b48" stroke-width="1"/>
+                    <path d="M50 7v7M93 50h-7M50 93v-7M7 50h7" fill="none" stroke="#707b91" stroke-width="2" stroke-linecap="round"/>
+                    <g class="trackball-angle-marker" id="orientation-angle-marker">
+                      <circle cx="50" cy="11" r="5" fill="#8b9cff" stroke="#dce2ff" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="trackball-overlay-angle" id="orientation-dial-angle">45°</span>
+                </div>
+                <div id="rotation-control"></div>
+              </div>
+              <p class="axis-note">固定変換としてX/Y軸の入れ替えとY軸の反転を行います。ダイヤルのマーカーがセンサー回転補正の角度を示します。</p>
             </article>
 
             <section class="settings-group" aria-labelledby="acceleration-settings-heading">
@@ -1110,12 +1138,6 @@
               </div>
               <div class="settings-grid" id="scroll-settings-form"></div>
             </section>
-
-            <section class="settings-group" aria-labelledby="snap-settings-heading">
-              <h3 id="snap-settings-heading">スクロールの安定性</h3>
-              <p class="settings-group-copy">入力を何回分まとめて判定するか、判定後に方向をどれだけ保持するかを調整します。</p>
-              <div class="settings-grid" id="snap-settings-form"></div>
-            </section>
           </div>
 
           <div class="pointing-tab-panel" id="panel-gesture" role="tabpanel" aria-labelledby="tab-gesture" data-pointing-tab="gesture" hidden>
@@ -1127,7 +1149,7 @@
 
             <section class="settings-group" aria-labelledby="gesture-settings-heading">
               <h3 id="gesture-settings-heading">ジェスチャーの割り当て</h3>
-              <p class="settings-group-copy">ボール操作をジェスチャーとして登録し、実行するキー操作を指定します。</p>
+              <p class="settings-group-copy">ボール操作をジェスチャーとして最大12個まで登録し、実行するキー操作を指定します。</p>
               <div class="gesture-settings" id="gesture-settings-form"></div>
             </section>
           </div>
@@ -1137,12 +1159,11 @@
 
             <section class="settings-group" aria-labelledby="auto-mouse-excluded-heading">
               <h3 id="auto-mouse-excluded-heading">解除しないキー（個別選択）</h3>
-              <p class="settings-group-copy">上のキーボード図でキーをクリックすると、オートマウスレイヤー中に押しても解除しないキーを1キーずつ設定できます（飛びキー対応）。レイヤー4のマウスボタンやマウスジェスチャーは自動で維持されます。</p>
+              <p class="settings-group-copy">上のキーマップ図でキーをクリックすると、オートマウスレイヤー中に押しても解除しないキーを1キーずつ設定できます。ただしレイヤー4のマウスボタンやマウスジェスチャーは自動で維持されます。</p>
               <div class="aml-mask-toolbar">
                 <span class="aml-mask-summary" id="auto-mouse-excluded-summary">選択中: 7キー（13, 24, 25, 33, 36, 38, 41番）</span>
                 <div class="aml-mask-actions">
                   <button class="button" id="aml-preset-default" type="button" disabled>初期値に戻す</button>
-                  <button class="button" id="aml-preset-mods" type="button" disabled>修飾キーのみ</button>
                   <button class="button" id="aml-preset-clear" type="button" disabled>すべて解除</button>
                 </div>
               </div>
@@ -1240,11 +1261,6 @@
         { id: 8, group: "scroll", label: "横送りと判定する境界（縦）", help: "「横」÷「縦」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 6 },
         { id: 9, group: "scroll", label: "縦送りと判定する境界（縦）", help: "横に対して縦移動がどの程度あれば、縦スクロールにするかを決めます。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 2 },
         { id: 10, group: "scroll", label: "縦送りと判定する境界（横）", help: "「縦」÷「横」で判定する境界の分母です。", min: 1, max: 1000, step: 1, unit: "", defaultValue: 1 },
-        { id: 13, group: "snap", label: "方向を決めるサンプル数", help: "スクロール方向の判定にまとめる入力回数です。増やすと誤判定しにくくなります。", min: 1, max: 16, step: 1, unit: "回", defaultValue: 10 },
-        { id: 14, group: "snap", label: "早めに判定する移動量", help: "サンプル数に達する前でも、この量を超えると方向を判定します。", min: 0, max: 100000, step: 50, unit: "counts", defaultValue: 1500 },
-        { id: 15, group: "snap", label: "方向を保つ時間", help: "一度決めたスクロール方向を保つ時間です。0にすると時間では解除しません。", min: 0, max: 60000, step: 10, unit: "ms", defaultValue: 200 },
-        { id: 16, group: "snap", label: "方向を保つ入力回数", help: "指定回数のスクロール入力が終わるまで、決めた方向を保ちます。", min: 0, max: 255, step: 1, unit: "回", defaultValue: 10 },
-        { id: 17, group: "snap", label: "入力が途切れたときのリセット", help: "この時間だけ入力がないと、途中のスクロール判定をリセットします。0で無効です。", min: 0, max: 60000, step: 10, unit: "ms", defaultValue: 200 },
         { id: 18, group: "gesture", label: "1ストロークに必要な移動量", help: "矢印1つ分として数えるボールの移動量です。大きくすると誤認しにくくなります。", min: 1, max: 10000, step: 1, unit: "counts", defaultValue: 50 },
         { id: 19, group: "gesture", label: "ジェスチャー終了の待ち時間", help: "最後のストローク後に実行するまでの待ち時間です。0にするとジェスチャーキーを離した時点で実行します。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 0 },
         { id: 20, group: "gesture", label: "次のジェスチャーまでの間隔", help: "操作が実行された後、次のジェスチャーを受け付けない時間です。", min: 0, max: 10000, step: 10, unit: "ms", defaultValue: 10 },
@@ -1252,8 +1268,8 @@
         { id: 26, storageIndex: 30, group: "autoMouse", label: "左クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 27, storageIndex: 31, group: "autoMouse", label: "右クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 28, storageIndex: 32, group: "autoMouse", label: "中クリック", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
-        { id: 29, storageIndex: 33, group: "autoMouse", label: "追加ボタン4", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
-        { id: 30, storageIndex: 34, group: "autoMouse", label: "追加ボタン5", help: "このボタン入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 29, storageIndex: 33, group: "autoMouse", label: "戻る", help: "マウスの戻るボタン（ボタン4）入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
+        { id: 30, storageIndex: 34, group: "autoMouse", label: "進む", help: "マウスの進むボタン（ボタン5）入力でオートマウスレイヤーを起動・延長します。", type: "checkbox", defaultValue: 1 },
         { id: 33, storageIndex: 37, group: "autoMouse", label: "自動解除までの時間", help: "トラックボールや対象クリックの最後の入力から解除するまでの時間です。", min: 100, max: 60000, step: 100, unit: "ms", defaultValue: 2000 }
       ];
       const GESTURE_PATTERNS = [
@@ -1265,10 +1281,18 @@
         { label: "↑ ←", value: 9 }, { label: "↑ →", value: 14 }, { label: "↑ ↓", value: 19 }
       ];
       const GESTURE_SETTINGS = [
-        { id: 22, actionSlot: 26, label: "操作 1", defaultPattern: 0, defaultBinding: "" },
-        { id: 23, actionSlot: 27, label: "操作 2", defaultPattern: 0, defaultBinding: "" },
-        { id: 24, actionSlot: 28, label: "操作 3", defaultPattern: 0, defaultBinding: "" },
-        { id: 25, actionSlot: 29, label: "操作 4", defaultPattern: 0, defaultBinding: "" }
+        { id: 22, layerIndex: SETTINGS_LAYER_INDEX, patternSlot: 22, actionSlot: 26, label: "操作 1", defaultPattern: 0, defaultBinding: "" },
+        { id: 23, layerIndex: SETTINGS_LAYER_INDEX, patternSlot: 23, actionSlot: 27, label: "操作 2", defaultPattern: 0, defaultBinding: "" },
+        { id: 24, layerIndex: SETTINGS_LAYER_INDEX, patternSlot: 24, actionSlot: 28, label: "操作 3", defaultPattern: 0, defaultBinding: "" },
+        { id: 25, layerIndex: SETTINGS_LAYER_INDEX, patternSlot: 25, actionSlot: 29, label: "操作 4", defaultPattern: 0, defaultBinding: "" },
+        { id: 45, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 11, actionSlot: 19, label: "操作 5", defaultPattern: 0, defaultBinding: "" },
+        { id: 46, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 12, actionSlot: 20, label: "操作 6", defaultPattern: 0, defaultBinding: "" },
+        { id: 47, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 13, actionSlot: 21, label: "操作 7", defaultPattern: 0, defaultBinding: "" },
+        { id: 48, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 14, actionSlot: 22, label: "操作 8", defaultPattern: 0, defaultBinding: "" },
+        { id: 49, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 15, actionSlot: 23, label: "操作 9", defaultPattern: 0, defaultBinding: "" },
+        { id: 50, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 16, actionSlot: 24, label: "操作 10", defaultPattern: 0, defaultBinding: "" },
+        { id: 51, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 17, actionSlot: 25, label: "操作 11", defaultPattern: 0, defaultBinding: "" },
+        { id: 52, layerIndex: LED_SETTINGS_LAYER_INDEX, patternSlot: 18, actionSlot: 26, label: "操作 12", defaultPattern: 0, defaultBinding: "" }
       ];
       const KEY_UNIT = 52;
       const RIGHT_HALF_START = 7.75;
@@ -1570,6 +1594,7 @@
         filePicker: document.getElementById("file-picker"),
         saveButton: document.getElementById("save-button"),
         status: document.getElementById("status"),
+        keyboardPanel: document.getElementById("keyboard-panel"),
         layerTabs: document.getElementById("layer-tabs"),
         keyCount: document.getElementById("key-count"),
         keyboardScroll: document.getElementById("keyboard-scroll"),
@@ -1597,14 +1622,12 @@
         rotationControl: document.getElementById("rotation-control"),
         accelerationSettingsForm: document.getElementById("acceleration-settings-form"),
         scrollSettingsForm: document.getElementById("scroll-settings-form"),
-        snapSettingsForm: document.getElementById("snap-settings-form"),
         gestureTimingSettingsForm: document.getElementById("gesture-timing-settings-form"),
         gestureSettingsForm: document.getElementById("gesture-settings-form"),
         autoMouseSettingsForm: document.getElementById("auto-mouse-settings-form"),
         autoMouseSettingsStatus: document.getElementById("auto-mouse-settings-status"),
         autoMouseExcludedSummary: document.getElementById("auto-mouse-excluded-summary"),
         amlPresetDefault: document.getElementById("aml-preset-default"),
-        amlPresetMods: document.getElementById("aml-preset-mods"),
         amlPresetClear: document.getElementById("aml-preset-clear"),
         ledSettingsStatus: document.getElementById("led-settings-status"),
         ledBrightnessForm: document.getElementById("led-brightness-form"),
@@ -1614,6 +1637,8 @@
         settingsStatus: document.getElementById("settings-status"),
         trackballAngleMarker: document.getElementById("trackball-angle-marker"),
         trackballOverlayAngle: document.getElementById("trackball-overlay-angle"),
+        orientationAngleMarker: document.getElementById("orientation-angle-marker"),
+        orientationDialAngle: document.getElementById("orientation-dial-angle"),
         orientationReadout: document.getElementById("orientation-readout"),
         accelerationLine: document.getElementById("acceleration-line"),
         accelerationArea: document.getElementById("acceleration-area"),
@@ -1739,7 +1764,6 @@
         ["rotation", elements.rotationControl],
         ["acceleration", elements.accelerationSettingsForm],
         ["scroll", elements.scrollSettingsForm],
-        ["snap", elements.snapSettingsForm],
         ["gesture", elements.gestureTimingSettingsForm],
         ["autoMouse", elements.autoMouseSettingsForm]
       ]);
@@ -1844,6 +1868,9 @@
         for (const gesture of GESTURE_SETTINGS) {
           const container = document.createElement("div");
           container.className = "gesture-setting";
+          const title = document.createElement("span");
+          title.className = "gesture-setting-title";
+          title.textContent = gesture.label;
           const patternLabel = document.createElement("label");
           patternLabel.textContent = "操作";
           const pattern = document.createElement("select");
@@ -1876,7 +1903,7 @@
           });
           actionRow.append(action);
           actionLabel.append(actionRow);
-          container.append(patternLabel, actionLabel);
+          container.append(title, patternLabel, actionLabel);
           elements.gestureSettingsForm.append(container);
           gesturePatternControls.set(gesture.id, pattern);
           gestureActionControls.set(gesture.id, action);
@@ -1936,34 +1963,6 @@
         return /button|click|mousekey|mkp/.test(behaviorName);
       }
 
-      function detectModifierKeyMask(device = state.device) {
-        const fallback = { low: 0x801000, high: 0x12801 };
-        const layer0 = device?.keymap?.layers[0];
-        if (!device?.loaded || !layer0) return fallback;
-        const modKeycodes = new Set([
-          "LEFT_CONTROL", "RIGHT_CONTROL", "LEFT_SHIFT", "RIGHT_SHIFT",
-          "LEFT_ALT", "RIGHT_ALT", "LEFT_GUI", "RIGHT_GUI"
-        ]);
-        let low = 0;
-        let high = 0;
-        layer0.bindings.forEach((binding, index) => {
-          const behavior = device.behaviors.get(binding.behaviorId);
-          if (!behavior) return;
-          const isModTap = /hold.?tap|mod.?tap/i.test(behavior.displayName) &&
-            !layerBehaviorForName(behavior.displayName);
-          const isModKey = isKeyPressBehavior(behavior) &&
-            modKeycodes.has(decodeDeviceKeycode(binding.param1).code);
-          if (isModTap || isModKey) {
-            if (index < AUTO_MOUSE_MASK_LOW_BITS) {
-              low |= (1 << index);
-            } else if (index < KEYS_PER_LAYER) {
-              high |= (1 << (index - AUTO_MOUSE_MASK_LOW_BITS));
-            }
-          }
-        });
-        return (low || high) ? { low, high } : fallback;
-      }
-
       function updateAutoMouseMaskControls(device = state.device) {
         const mask = storedAutoMouseMask(device);
         const excludedNumbers = [];
@@ -1976,7 +1975,6 @@
         const canEdit = Boolean(device?.loaded && !device.applying && !device.restoring &&
           isAutoMouseMaskSupported(device));
         elements.amlPresetDefault.disabled = !canEdit;
-        elements.amlPresetMods.disabled = !canEdit;
         elements.amlPresetClear.disabled = !canEdit;
       }
 
@@ -2049,12 +2047,6 @@
             AUTO_MOUSE_MASK_HIGH_SETTING.defaultValue,
             "解除しないキーを初期値に戻しました。"
           )
-        );
-      });
-      elements.amlPresetMods.addEventListener("click", () => {
-        const { low, high } = detectModifierKeyMask(state.device);
-        enqueueSettingUpdate(() =>
-          applyAutoMouseExcludedMask(low, high, "修飾キーのみを解除しないキーに設定しました。")
         );
       });
       elements.amlPresetClear.addEventListener("click", () => {
@@ -2488,6 +2480,12 @@
         const angle = currentPointingSetting(0);
         elements.trackballAngleMarker.setAttribute("transform", `rotate(${angle} 50 50)`);
         elements.trackballOverlayAngle.textContent = `${angle}°`;
+        if (elements.orientationAngleMarker) {
+          elements.orientationAngleMarker.setAttribute("transform", `rotate(${angle} 50 50)`);
+        }
+        if (elements.orientationDialAngle) {
+          elements.orientationDialAngle.textContent = `${angle}°`;
+        }
         elements.orientationReadout.textContent = `センサー補正 ${angle}°`;
 
         const minFactor = Math.max(100, Math.min(20000, currentPointingSetting(1)));
@@ -2574,15 +2572,7 @@
         setStatus(message, kind);
         elements.settingsStatus.textContent = message;
         elements.settingsStatus.className = `status ${kind}`.trim();
-        if (target === "autoMouse") {
-          elements.autoMouseSettingsStatus.textContent = message;
-          elements.autoMouseSettingsStatus.className = `status ${kind}`.trim();
-          elements.autoMouseSettingsStatus.hidden = !message;
-        } else if (target === "led") {
-          elements.ledSettingsStatus.textContent = message;
-          elements.ledSettingsStatus.className = `status ${kind}`.trim();
-          elements.ledSettingsStatus.hidden = !message;
-        }
+        void target;
       }
 
       function settingBehavior(device = state.device) {
@@ -2697,10 +2687,13 @@
         for (const gesture of GESTURE_SETTINGS) {
           const pattern = gesturePatternControls.get(gesture.id);
           const action = gestureActionControls.get(gesture.id);
+          const gestureLayer = device?.keymap?.layers[gesture.layerIndex] || null;
           const behaviorId = settingBehaviorId(device);
+          const gestureSupported = Boolean(enabled && gestureLayer &&
+            isPointingSettingSupported(device, gesture));
           if (pattern) {
-            pattern.disabled = !enabled || behaviorId === null;
-            const binding = layer?.bindings[gesture.id];
+            pattern.disabled = !gestureSupported || behaviorId === null;
+            const binding = gestureLayer?.bindings[gesture.patternSlot];
             if (device?.loaded && binding && binding.behaviorId === behaviorId &&
                 binding.param1 === gesture.id) {
               pattern.value = String(binding.param2);
@@ -2709,8 +2702,8 @@
             }
           }
           if (action) {
-            action.disabled = !enabled;
-            const binding = layer?.bindings[gesture.actionSlot];
+            action.disabled = !gestureSupported;
+            const binding = gestureLayer?.bindings[gesture.actionSlot];
             if (device?.loaded && binding) {
               const display = deviceBindingDisplay(deviceBindingKey(binding));
               action.value = /^(?:&?trans|transparent)$/i.test(display.trim()) ? "" : display;
@@ -2796,13 +2789,14 @@
 
       async function saveGesturePattern(gesture, input) {
         const device = state.device;
-        const layer = settingsLayer(device);
+        const layer = device?.keymap?.layers[gesture.layerIndex] || null;
         const behaviorId = settingBehaviorId(device);
         const value = Number(input.value);
         if (!device?.loaded || !layer || device.applying || device.restoring ||
-            behaviorId === null || !Number.isInteger(value)) return;
+            behaviorId === null || !isPointingSettingSupported(device, gesture) ||
+            !Number.isInteger(value)) return;
         try {
-          await writeDeviceLayerBinding(layer, gesture.id, {
+          await writeDeviceLayerBinding(layer, gesture.patternSlot, {
             behaviorId,
             param1: gesture.id,
             param2: value
@@ -2816,10 +2810,11 @@
 
       async function saveGestureAction(gesture, input) {
         const device = state.device;
-        const layer = settingsLayer(device);
+        const layer = device?.keymap?.layers[gesture.layerIndex] || null;
         const expression = input.value.trim() || "&trans";
         const binding = deviceBindingFromExpression(expression);
-        if (!device?.loaded || !layer || device.applying || device.restoring || !binding) {
+        if (!device?.loaded || !layer || device.applying || device.restoring ||
+            !isPointingSettingSupported(device, gesture) || !binding) {
           setSettingsStatus(`動作「${expression}」をファームウェアのキー動作に変換できません。`, "error");
           return;
         }
@@ -3502,15 +3497,36 @@
         );
         if (matchingConstant) return matchingConstant.constant;
         if (parameter === 1 && isMouseBehavior(behavior)) {
+          const upper = expression.toUpperCase();
+          const behaviorNames = [
+            behavior.displayName, behavior.name, behavior.label, behavior.behaviorName
+          ].filter(Boolean).join(" ");
           const mouseButtonMasks = {
             MB1: 1, LCLK: 1, MB2: 2, RCLK: 2, MB3: 4, MCLK: 4,
             MB4: 8, MB5: 16
           };
-          const buttonMask = mouseButtonMasks[expression.toUpperCase()];
-          if (buttonMask !== undefined && /button|click|mousekey|mkp/i.test([
-            behavior.displayName, behavior.name, behavior.label, behavior.behaviorName
-          ].filter(Boolean).join(" "))) {
+          const buttonMask = mouseButtonMasks[upper];
+          if (buttonMask !== undefined && /button|click|mousekey|mkp/i.test(behaviorNames)) {
             return buttonMask;
+          }
+          const packPointing = (x, y) => (((x & 0xffff) << 16) | (y & 0xffff)) >>> 0;
+          const scrollVectors = {
+            SCRL_UP: packPointing(0, 10),
+            SCRL_DOWN: packPointing(0, -10),
+            SCRL_LEFT: packPointing(-10, 0),
+            SCRL_RIGHT: packPointing(10, 0)
+          };
+          if (scrollVectors[upper] !== undefined && /scroll|msc/i.test(behaviorNames)) {
+            return scrollVectors[upper];
+          }
+          const moveVectors = {
+            MOVE_UP: packPointing(0, -600),
+            MOVE_DOWN: packPointing(0, 600),
+            MOVE_LEFT: packPointing(-600, 0),
+            MOVE_RIGHT: packPointing(600, 0)
+          };
+          if (moveVectors[upper] !== undefined && /move|mmv/i.test(behaviorNames)) {
+            return moveVectors[upper];
           }
         }
         const description = descriptions.find((entry) =>
@@ -3598,10 +3614,18 @@
       function candidateGroupsForList() {
         let groups;
         if (state.candidateList === "zmk") {
-          groups = officialKeycodeGroups.map(([category, codes]) => [
-            officialKeycodeGroupLabels.get(category) || category,
-            codes.split(" ").filter((code) => keycodeByCode.has(code)).map((code) => `&kp ${code}`)
-          ]);
+          groups = [
+            ...officialKeycodeGroups.map(([category, codes]) => [
+              officialKeycodeGroupLabels.get(category) || category,
+              codes.split(" ").filter((code) => keycodeByCode.has(code)).map((code) => `&kp ${code}`)
+            ]),
+            ["マウス", [
+              "&mkp LCLK", "&mkp RCLK", "&mkp MCLK", "&mkp MB4", "&mkp MB5",
+              "&mouse_gesture",
+              "&msc SCRL_UP", "&msc SCRL_DOWN", "&msc SCRL_LEFT", "&msc SCRL_RIGHT",
+              "&mmv MOVE_UP", "&mmv MOVE_DOWN", "&mmv MOVE_LEFT", "&mmv MOVE_RIGHT"
+            ]]
+          ];
         } else if (state.candidateList === "tentalice") {
           groups = tentaliceBindingGroups.map(([group, expressions]) => {
             if (group === "マクロ" || group === "タップダンス") {
@@ -3660,10 +3684,12 @@
 
       function renderLayerTabs() {
         elements.layerTabs.replaceChildren();
+        const isAutoMouseMode = state.activeTab === "autoMouse";
         const layers = (state.device?.keymap?.layers ?? layerNumbers.map((number) => ({ name: `レイヤー ${number}` })))
           .slice(0, LAYER_COUNT);
         const brightness = currentLedBrightness(state.device);
         for (const [number, layer] of layers.entries()) {
+          if (isAutoMouseMode && number !== AUTO_MOUSE_LAYER_INDEX) continue;
           const tab = document.createElement("button");
           tab.type = "button";
           tab.className = "layer-tab";
@@ -3679,16 +3705,18 @@
           const label = document.createElement("span");
           label.textContent = layer.name || `レイヤー ${number}`;
           tab.append(dot, label);
-          tab.setAttribute("aria-pressed", String(state.activeLayer === number));
-          tab.addEventListener("click", () => {
-            state.activeLayer = number;
-            state.selectedCandidate = null;
-            state.selectedKey = null;
-            elements.selectionHint.textContent = "候補を選択してキーに割り当てます。ドラッグにも対応しています。";
-            renderPalette();
-            renderLayerTabs();
-            renderKeyboard();
-          });
+          tab.setAttribute("aria-pressed", String(isAutoMouseMode ? true : state.activeLayer === number));
+          if (!isAutoMouseMode) {
+            tab.addEventListener("click", () => {
+              state.activeLayer = number;
+              state.selectedCandidate = null;
+              state.selectedKey = null;
+              elements.selectionHint.textContent = "候補を選択してキーに割り当てます。ドラッグにも対応しています。";
+              renderPalette();
+              renderLayerTabs();
+              renderKeyboard();
+            });
+          }
           elements.layerTabs.append(tab);
         }
       }
@@ -3701,10 +3729,11 @@
           !state.device.applying && !state.device.restoring && isAutoMouseMaskSupported(state.device));
         if (elements.keyCount) {
           elements.keyCount.textContent = isAutoMouseMode
-            ? "除外キー選択モード · キーをクリックで切替"
+            ? "レイヤー 4 · 除外キー選択モード（クリックで切替）"
             : "Tentalice · 42キー";
         }
-        const layer = state.device?.keymap?.layers[state.activeLayer] ?? state.layers[state.activeLayer];
+        const displayedLayerIndex = isAutoMouseMode ? AUTO_MOUSE_LAYER_INDEX : state.activeLayer;
+        const layer = state.device?.keymap?.layers[displayedLayerIndex] ?? state.layers[displayedLayerIndex];
         const bindings = layer?.bindings ?? Array(KEYS_PER_LAYER).fill(null);
 
         bindings.forEach((binding, index) => {
@@ -4689,6 +4718,8 @@
         const previousTab = state.activeTab;
         state.activeTab = tabId;
         const isKeymap = tabId === "keymap";
+        const showKeyboard = isKeymap || tabId === "autoMouse";
+        elements.keyboardPanel.hidden = !showKeyboard;
         elements.keymapTabPanel.hidden = !isKeymap;
         elements.pointingSettingsPanel.hidden = isKeymap;
         if (elements.pointingSettingsHeading) {
@@ -4705,8 +4736,12 @@
           tab.tabIndex = selected ? 0 : -1;
           if (selected && focus) tab.focus();
         }
-        if (previousTab === "autoMouse" || tabId === "autoMouse") {
+        if (previousTab === "autoMouse" || tabId === "autoMouse" || showKeyboard) {
+          renderLayerTabs();
           renderKeyboard();
+        }
+        if (showKeyboard) {
+          fitKeyboardStage();
         }
       }
 

@@ -354,11 +354,11 @@
             >;
         };
 
-        /* Studio LED color settings storage; the editor intentionally hides this layer. */
+        /* Studio LED color & extra gesture settings storage; the editor intentionally hides this layer. */
         layer_7 {
             bindings = <
-                &tentalice_setting 34 50        &tentalice_setting 35 0x000000  &tentalice_setting 36 0xFF0000  &tentalice_setting 37 0x00FF00  &tentalice_setting 38 0xFFFF00  &tentalice_setting 39 0x0000FF  &tentalice_setting 40 0x8000FF  &tentalice_setting 41 0xFF4000  &tentalice_setting 42 0x00FFFF  &tentalice_setting 43 0xFF00FF  &tentalice_setting 44 0x80FF00  &trans
-                &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+                &tentalice_setting 34 50        &tentalice_setting 35 0x000000  &tentalice_setting 36 0xFF0000  &tentalice_setting 37 0x00FF00  &tentalice_setting 38 0xFFFF00  &tentalice_setting 39 0x0000FF  &tentalice_setting 40 0x8000FF  &tentalice_setting 41 0xFF4000  &tentalice_setting 42 0x00FFFF  &tentalice_setting 43 0xFF00FF  &tentalice_setting 44 0x80FF00  &tentalice_setting 45 0
+                &tentalice_setting 46 0         &tentalice_setting 47 0         &tentalice_setting 48 0         &tentalice_setting 49 0         &tentalice_setting 50 0         &tentalice_setting 51 0         &tentalice_setting 52 0         &trans                          &trans                          &trans                          &trans                          &trans
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
                 &trans &trans &trans &trans &trans &trans
             >;
