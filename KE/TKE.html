@@ -228,11 +228,30 @@
     }
 
     .layer-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       min-width: 72px;
       padding: 9px 13px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: #282e38;
+    }
+
+    .layer-tab-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-radius: 50%;
+      border: 1px solid rgb(255 255 255 / 22%);
+      background: #141821;
+    }
+
+    .layer-tab-dot.lit {
+      border-color: color-mix(in srgb, var(--dot-color), white 35%);
+      background: var(--dot-color);
+      box-shadow: 0 0 6px color-mix(in srgb, var(--dot-color), transparent 20%);
     }
 
     .layer-tab[aria-pressed="true"] {
@@ -581,6 +600,96 @@
     .gesture-setting .gesture-action input { width: 100%; }
     .settings-note { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
+    .led-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .led-color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .led-color-card {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #303846;
+      border-radius: 8px;
+      background: #1d232e;
+      color: #e3e8f2;
+      font-size: 12px;
+    }
+    .led-color-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .led-color-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .led-color-toggle input { margin: 0; }
+    .led-color-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .led-color-swatch {
+      width: 42px;
+      height: 34px;
+      flex: 0 0 42px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #141821;
+      cursor: pointer;
+    }
+    .led-color-swatch:disabled { cursor: not-allowed; opacity: .45; }
+    .led-color-hex {
+      width: 92px;
+      flex: 0 0 92px;
+      padding: 7px 8px !important;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .led-color-hex:disabled { opacity: .45; }
+    .led-strip-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      padding: 6px 8px;
+      border: 1px solid #2b3240;
+      border-radius: 999px;
+      background: #121620;
+    }
+    .led-preview-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid #363e4f;
+      background: #1b2130;
+      transition: background .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .led-preview-dot.lit {
+      border-color: color-mix(in srgb, var(--led-preview-color), white 35%);
+      background: var(--led-preview-color);
+      box-shadow: 0 0 6px color-mix(in srgb, var(--led-preview-color), transparent 20%),
+        0 0 11px color-mix(in srgb, var(--led-preview-color), transparent 45%);
+    }
+
     .palette {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
@@ -735,6 +844,15 @@
             <path d="M2.25 11.5L8 14.25 13.75 11.5"/>
           </svg>
           <span class="side-nav-title">オートマウスレイヤー</span>
+        </button>
+        <div class="side-nav-divider" aria-hidden="true"></div>
+        <div class="side-nav-group-label" aria-hidden="true">LED設定</div>
+        <button class="side-nav-item" id="tab-led" type="button" role="tab" aria-selected="false" aria-controls="panel-led" data-tab="led" tabindex="-1">
+          <svg class="side-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="6.25" r="3.5"/>
+            <path d="M6.25 9.75v1.5a1.75 1.75 0 0 0 3.5 0v-1.5M6.5 13.75h3"/>
+          </svg>
+          <span class="side-nav-title">インジケータ配色</span>
         </button>
       </nav>
 
@@ -922,6 +1040,31 @@
             </section>
           </div>
 
+          <div class="pointing-tab-panel" id="panel-led" role="tabpanel" aria-labelledby="tab-led" data-pointing-tab="led" hidden>
+            <p class="status" id="led-settings-status" role="status" hidden></p>
+
+            <section class="settings-group" aria-labelledby="led-brightness-heading">
+              <div class="led-section-header">
+                <h3 id="led-brightness-heading">明るさ</h3>
+                <button class="button" id="reset-led-colors-button" type="button" disabled>初期配色に戻す</button>
+              </div>
+              <p class="settings-group-copy">レイヤーおよびモディファイアのインジケータ点灯時の明るさを調整します。50%が従来の明るさです。</p>
+              <div class="settings-grid" id="led-brightness-form"></div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="led-layer-colors-heading">
+              <h3 id="led-layer-colors-heading">レイヤー配色</h3>
+              <p class="settings-group-copy">各レイヤーが有効なときのLEDカラーを設定します。チェックを外すとそのレイヤーでは消灯します。</p>
+              <div class="led-color-grid" id="led-layer-colors-form"></div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="led-mod-colors-heading">
+              <h3 id="led-mod-colors-heading">モディファイア配色</h3>
+              <p class="settings-group-copy">Shift・Ctrl・Alt・GUIキーを押している間のLEDカラーを設定します。チェックを外すとそのモディファイアでは点灯しません。</p>
+              <div class="led-color-grid" id="led-mod-colors-form"></div>
+            </section>
+          </div>
+
           <p class="settings-note">変更は接続中のキーボードにすぐ反映されます。再起動後も保持するには「キーボードに保存」を押してください。設定は通常の6レイヤーとは別の内部領域に保存されます。</p>
         </section>
       </div>
@@ -933,9 +1076,35 @@
       "use strict";
 
       const LAYER_COUNT = 6;
-      const DEVICE_LAYER_COUNT = 7;
+      const LEGACY_DEVICE_LAYER_COUNT = 7;
+      const DEVICE_LAYER_COUNT = 8;
       const SETTINGS_LAYER_INDEX = 6;
+      const LED_SETTINGS_LAYER_INDEX = 7;
       const KEYS_PER_LAYER = 42;
+      const LED_BRIGHTNESS_SETTING = {
+        id: 34,
+        storageIndex: 0,
+        label: "インジケータの明るさ",
+        help: "点灯時の輝度です。0%にするとすべてのレイヤー・モディファイア表示を消灯します。",
+        min: 0,
+        max: 100,
+        step: 5,
+        unit: "%",
+        controlType: "range",
+        defaultValue: 50
+      };
+      const LED_COLOR_SETTINGS = [
+        { id: 35, storageIndex: 1, group: "layer", layerIndex: 0, label: "レイヤー 0（ベース）", help: "通常時の点灯色です。初期設定では消灯です。", defaultValue: 0x000000, pickerFallback: "#FFFFFF" },
+        { id: 36, storageIndex: 2, group: "layer", layerIndex: 1, label: "レイヤー 1", help: "レイヤー1有効時の点灯色です（初期値: 赤）。", defaultValue: 0xFF0000 },
+        { id: 37, storageIndex: 3, group: "layer", layerIndex: 2, label: "レイヤー 2", help: "レイヤー2有効時の点灯色です（初期値: 緑）。", defaultValue: 0x00FF00 },
+        { id: 38, storageIndex: 4, group: "layer", layerIndex: 3, label: "レイヤー 3", help: "レイヤー3有効時の点灯色です（初期値: 黄）。", defaultValue: 0xFFFF00 },
+        { id: 39, storageIndex: 5, group: "layer", layerIndex: 4, label: "レイヤー 4（マウス）", help: "レイヤー4・オートマウス有効時の点灯色です（初期値: 青）。", defaultValue: 0x0000FF },
+        { id: 40, storageIndex: 6, group: "layer", layerIndex: 5, label: "レイヤー 5（システム）", help: "レイヤー5有効時の点灯色です（初期値: 紫）。", defaultValue: 0x8000FF },
+        { id: 41, storageIndex: 7, group: "modifier", label: "Shift", help: "Shift押下中の点灯色です（初期値: オレンジ）。", defaultValue: 0xFF4000 },
+        { id: 42, storageIndex: 8, group: "modifier", label: "Ctrl", help: "Ctrl押下中の点灯色です（初期値: シアン）。", defaultValue: 0x00FFFF },
+        { id: 43, storageIndex: 9, group: "modifier", label: "Alt", help: "Alt押下中の点灯色です（初期値: マゼンタ）。", defaultValue: 0xFF00FF },
+        { id: 44, storageIndex: 10, group: "modifier", label: "GUI（Win / Cmd）", help: "GUI押下中の点灯色です（初期値: ライム）。", defaultValue: 0x80FF00 }
+      ];
       const POINTING_SETTINGS = [
         { id: 0, group: "rotation", label: "センサーの回転補正", help: "基板上のセンサーの向きを補正します。球を上へ動かしたときの基準方向です。", min: 0, max: 355, step: 5, unit: "°", controlType: "range", defaultValue: 45 },
         { id: 1, group: "acceleration", label: "ゆっくり動かしたとき", help: "最小カーソル倍率。800‰なら入力の約0.8倍です。", min: 100, max: 20000, step: 50, unit: "‰", controlType: "range", defaultValue: 800 },
@@ -1176,8 +1345,9 @@
           "&kp KP_MINUS", "&kp KP_SLASH", "&kp KP_ASTERISK", "&kp KP_ENTER", "&kp KP_DOT"
         ]],
         ["モッド・モッドタップ", [
-          "&mt LCTRL Q", "&mt LSHFT Z", "&mt RSHFT SLASH", "&mt LCTRL ESC",
-          "&mt LGUI CAPSLOCK", "&mt LALT CAPSLOCK", "&mt RALT BSPC", "&mt RGUI DEL",
+          "&mt LCTRL TAB", "&mt RCTRL LS(RET)", "&mt LSHFT CAPSLOCK", "&mt RSHFT SLASH",
+          "&mt LALT CAPSLOCK", "&mt RGUI RS(K_APP)", "&mt LCTRL Q", "&mt LSHFT Z",
+          "&mt LCTRL ESC", "&mt LGUI CAPSLOCK", "&mt RALT BSPC", "&mt RGUI DEL",
           "&mt RCTRL RS(CAPSLOCK)", "&mt RSHFT INTERNATIONAL_1", "&kp LC(Q)", "&kp LC(W)",
           "&kp LC(E)", "&kp LC(R)", "&kp LC(T)", "&kp LC(Y)", "&kp LC(U)", "&kp LC(I)",
           "&kp LC(O)", "&kp LC(P)", "&kp LC(A)", "&kp LC(S)", "&kp LC(D)", "&kp LC(F)",
@@ -1187,14 +1357,8 @@
           "&kp LA(TAB)", "&kp LS(LA(TAB))", "&kp LG(TAB)", "&kp LS(LG(TAB))"
         ]],
         ["レイヤー・透過", [
-          "&lt 1 SPACE", "&lt 2 RET", "&lt 3 SPACE", "&lt 4 DEL", "&lt 5 SPACE",
+          "&lt 1 SPACE", "&lt 2 RET", "&lt 3 LG(TAB)", "&lt 3 SPACE", "&lt 4 DEL", "&lt 5 SPACE",
           "&mo 1", "&mo 2", "&mo 3", "&mo 4", "&mo 5", "&trans"
-        ]],
-        ["Tentaliceカラー動作", [
-          "&rlt_yellow 3 LG(TAB)", "&rlt_red 1 SPACE", "&rlt_green 2 RET",
-          "&rlt_blue 4 DEL", "&rlt_violet 5 SPACE", "&rmt_cyan LCTRL TAB",
-          "&rmt_orange LSHFT CAPSLOCK", "&rmt_magenta LALT CAPSLOCK",
-          "&rmt_lime RGUI RS(K_APP)"
         ]],
         ["マクロ", [
           "&jp_dquote", "&jp_amp", "&jp_quote", "&jp_equal", "&jp_caret", "&jp_yen",
@@ -1306,6 +1470,7 @@
         editorTabs: [...document.querySelectorAll("#editor-nav [data-tab]")],
         keymapTabPanel: document.querySelector('[data-tab-panel="keymap"]'),
         pointingSettingsPanel: document.getElementById("pointing-settings-panel"),
+        pointingSettingsHeading: document.getElementById("pointing-settings-heading"),
         pointingTabPanels: [...document.querySelectorAll("[data-pointing-tab]")],
         rotationControl: document.getElementById("rotation-control"),
         accelerationSettingsForm: document.getElementById("acceleration-settings-form"),
@@ -1315,6 +1480,11 @@
         gestureSettingsForm: document.getElementById("gesture-settings-form"),
         autoMouseSettingsForm: document.getElementById("auto-mouse-settings-form"),
         autoMouseSettingsStatus: document.getElementById("auto-mouse-settings-status"),
+        ledSettingsStatus: document.getElementById("led-settings-status"),
+        ledBrightnessForm: document.getElementById("led-brightness-form"),
+        ledLayerColorsForm: document.getElementById("led-layer-colors-form"),
+        ledModColorsForm: document.getElementById("led-mod-colors-form"),
+        resetLedColorsButton: document.getElementById("reset-led-colors-button"),
         settingsStatus: document.getElementById("settings-status"),
         trackballAngleMarker: document.getElementById("trackball-angle-marker"),
         trackballOverlayAngle: document.getElementById("trackball-overlay-angle"),
@@ -1551,6 +1721,413 @@
         return device?.keymap?.layers[SETTINGS_LAYER_INDEX] || null;
       }
 
+      function ledSettingsLayer(device = state.device) {
+        return device?.keymap?.layers[LED_SETTINGS_LAYER_INDEX] || null;
+      }
+
+      const ledColorControls = new Map();
+      let ledBrightnessInput = null;
+      let ledBrightnessOutput = null;
+
+      function rgbNumberToHex(value) {
+        const clamped = Math.max(0, Math.min(0xFFFFFF, Number(value) || 0));
+        return `#${clamped.toString(16).padStart(6, "0").toUpperCase()}`;
+      }
+
+      function parseHexColor(text) {
+        const match = String(text ?? "").trim().match(/^#?([0-9a-fA-F]{6})$/);
+        return match ? parseInt(match[1], 16) : null;
+      }
+
+      function currentLedBrightness(device = state.device) {
+        if (ledBrightnessInput) {
+          const parsed = Number(ledBrightnessInput.value);
+          if (Number.isFinite(parsed)) return Math.max(0, Math.min(100, parsed));
+        }
+        return storedLedSettingValue(device, LED_BRIGHTNESS_SETTING);
+      }
+
+      function isLedSettingSupported(device, setting) {
+        if (!ledSettingsLayer(device)) return false;
+        const behavior = settingBehavior(device);
+        if (!behavior) return false;
+        const param1Descriptions = (behavior.metadata || []).flatMap((set) => set.param1 || []);
+        const param2Descriptions = (behavior.metadata || []).flatMap((set) => set.param2 || []);
+        const idSupported = !param1Descriptions.length || param1Descriptions.some((description) => {
+          if (description.constant !== undefined) return description.constant === setting.id;
+          if (description.range) {
+            return setting.id >= (description.range.min ?? 0) &&
+              setting.id <= (description.range.max ?? 0);
+          }
+          return false;
+        });
+        const maxNeededValue = setting.id === LED_BRIGHTNESS_SETTING.id ? 100 : 0xFFFFFF;
+        const valueSupported = !param2Descriptions.length || param2Descriptions.some((description) => {
+          if (description.range) {
+            return (description.range.max ?? 0) >= maxNeededValue;
+          }
+          return false;
+        });
+        return idSupported && valueSupported;
+      }
+
+      function storedLedSettingValue(device, setting) {
+        const layer = ledSettingsLayer(device);
+        const behaviorId = settingBehaviorId(device);
+        const binding = layer?.bindings[setting.storageIndex];
+        if (!device?.loaded || !binding || behaviorId === null ||
+            binding.behaviorId !== behaviorId || binding.param1 !== setting.id) {
+          return setting.defaultValue;
+        }
+        return binding.param2;
+      }
+
+      function applyLedPreview(dots, rgbValue, brightness) {
+        const enabled = rgbValue > 0 && brightness > 0;
+        const hex = rgbNumberToHex(rgbValue);
+        const opacity = enabled ? Math.max(0.28, 0.25 + (brightness / 100) * 0.75) : 1;
+        for (const dot of dots) {
+          dot.classList.toggle("lit", enabled);
+          if (enabled) {
+            dot.style.setProperty("--led-preview-color", hex);
+            dot.style.opacity = opacity.toFixed(2);
+          } else {
+            dot.style.removeProperty("--led-preview-color");
+            dot.style.opacity = "";
+          }
+        }
+      }
+
+      function refreshAllLedPreviews() {
+        const brightness = currentLedBrightness();
+        for (const setting of LED_COLOR_SETTINGS) {
+          const control = ledColorControls.get(setting.id);
+          if (!control) continue;
+          const rgb = control.enabled.checked ? (parseHexColor(control.swatch.value) ?? 0) : 0;
+          applyLedPreview(control.dots, rgb, brightness);
+        }
+      }
+
+      function buildLedSettingsControls() {
+        const brightnessLabel = document.createElement("label");
+        brightnessLabel.className = "setting-field";
+        const brightnessTitle = document.createElement("span");
+        brightnessTitle.className = "setting-field-title";
+        brightnessTitle.textContent = LED_BRIGHTNESS_SETTING.label;
+        const brightnessInput = document.createElement("input");
+        brightnessInput.type = "range";
+        brightnessInput.min = String(LED_BRIGHTNESS_SETTING.min);
+        brightnessInput.max = String(LED_BRIGHTNESS_SETTING.max);
+        brightnessInput.step = String(LED_BRIGHTNESS_SETTING.step);
+        brightnessInput.value = String(LED_BRIGHTNESS_SETTING.defaultValue);
+        brightnessInput.setAttribute("aria-label", LED_BRIGHTNESS_SETTING.label);
+        const brightnessOutput = document.createElement("output");
+        brightnessOutput.className = "setting-value";
+        brightnessOutput.textContent = `${LED_BRIGHTNESS_SETTING.defaultValue}%`;
+        const brightnessHelp = document.createElement("span");
+        brightnessHelp.className = "setting-field-help";
+        brightnessHelp.textContent = LED_BRIGHTNESS_SETTING.help;
+        brightnessLabel.append(brightnessTitle, brightnessInput, brightnessOutput, brightnessHelp);
+        elements.ledBrightnessForm.append(brightnessLabel);
+        ledBrightnessInput = brightnessInput;
+        ledBrightnessOutput = brightnessOutput;
+
+        brightnessInput.addEventListener("input", () => {
+          brightnessOutput.textContent = `${brightnessInput.value}%`;
+          refreshAllLedPreviews();
+        });
+        brightnessInput.addEventListener("change", () => {
+          const generation = nextSettingGeneration(LED_BRIGHTNESS_SETTING.id);
+          enqueueSettingUpdate(() => saveLedBrightness(Number(brightnessInput.value), generation));
+        });
+
+        for (const setting of LED_COLOR_SETTINGS) {
+          const card = document.createElement("div");
+          card.className = "led-color-card";
+
+          const header = document.createElement("div");
+          header.className = "led-color-card-header";
+          const title = document.createElement("span");
+          title.className = "setting-field-title";
+          title.textContent = setting.label;
+
+          const toggleLabel = document.createElement("label");
+          toggleLabel.className = "led-color-toggle";
+          const enabled = document.createElement("input");
+          enabled.type = "checkbox";
+          enabled.checked = setting.defaultValue !== 0;
+          enabled.setAttribute("aria-label", `${setting.label}: 点灯`);
+          const toggleText = document.createElement("span");
+          toggleText.textContent = "点灯";
+          toggleLabel.append(enabled, toggleText);
+          header.append(title, toggleLabel);
+
+          const controls = document.createElement("div");
+          controls.className = "led-color-controls";
+          const initialHex = setting.defaultValue !== 0
+            ? rgbNumberToHex(setting.defaultValue)
+            : (setting.pickerFallback || "#FFFFFF");
+
+          const swatch = document.createElement("input");
+          swatch.type = "color";
+          swatch.className = "led-color-swatch";
+          swatch.value = initialHex;
+          swatch.setAttribute("aria-label", `${setting.label}: カラー選択`);
+
+          const hexInput = document.createElement("input");
+          hexInput.type = "text";
+          hexInput.className = "led-color-hex";
+          hexInput.maxLength = 7;
+          hexInput.placeholder = "#RRGGBB";
+          hexInput.value = setting.defaultValue !== 0 ? initialHex : "";
+          hexInput.setAttribute("aria-label", `${setting.label}: カラーコード`);
+
+          const preview = document.createElement("div");
+          preview.className = "led-strip-preview";
+          preview.setAttribute("aria-hidden", "true");
+          const dots = Array.from({ length: 4 }, () => {
+            const dot = document.createElement("span");
+            dot.className = "led-preview-dot";
+            preview.append(dot);
+            return dot;
+          });
+          controls.append(swatch, hexInput, preview);
+
+          const help = document.createElement("span");
+          help.className = "setting-field-help";
+          help.textContent = setting.help;
+
+          card.append(header, controls, help);
+          const container = setting.group === "layer"
+            ? elements.ledLayerColorsForm
+            : elements.ledModColorsForm;
+          container.append(card);
+
+          const control = { enabled, swatch, hexInput, dots, lastNonZeroHex: initialHex };
+          ledColorControls.set(setting.id, control);
+
+          swatch.addEventListener("input", () => {
+            const rgb = parseHexColor(swatch.value);
+            if (rgb === null) return;
+            if (rgb > 0) control.lastNonZeroHex = rgbNumberToHex(rgb);
+            enabled.checked = rgb > 0;
+            hexInput.value = rgb > 0 ? rgbNumberToHex(rgb) : "";
+            applyLedPreview(dots, rgb, currentLedBrightness());
+          });
+          swatch.addEventListener("change", () => {
+            const rgb = parseHexColor(swatch.value) ?? 0;
+            const generation = nextSettingGeneration(setting.id);
+            enqueueSettingUpdate(() => saveLedColor(setting, rgb, generation));
+          });
+
+          enabled.addEventListener("change", () => {
+            let rgb = 0;
+            if (enabled.checked) {
+              const current = parseHexColor(swatch.value);
+              const fallback = parseHexColor(control.lastNonZeroHex) ||
+                setting.defaultValue || parseHexColor(setting.pickerFallback) || 0xFFFFFF;
+              rgb = current && current > 0 ? current : fallback;
+              swatch.value = rgbNumberToHex(rgb);
+              hexInput.value = rgbNumberToHex(rgb);
+            } else {
+              hexInput.value = "";
+            }
+            applyLedPreview(dots, rgb, currentLedBrightness());
+            const generation = nextSettingGeneration(setting.id);
+            enqueueSettingUpdate(() => saveLedColor(setting, rgb, generation));
+          });
+
+          hexInput.addEventListener("change", () => {
+            const trimmed = hexInput.value.trim();
+            let rgb;
+            if (trimmed === "" || trimmed === "0" || /^off$/i.test(trimmed)) {
+              rgb = 0;
+            } else {
+              rgb = parseHexColor(trimmed);
+              if (rgb === null) {
+                setSettingsStatus(`「${setting.label}」のカラーコードは #RRGGBB 形式で入力してください。`, "error", "led");
+                syncLedColorControl(setting, state.device);
+                return;
+              }
+            }
+            if (rgb > 0) {
+              control.lastNonZeroHex = rgbNumberToHex(rgb);
+              swatch.value = control.lastNonZeroHex;
+              hexInput.value = control.lastNonZeroHex;
+              enabled.checked = true;
+            } else {
+              enabled.checked = false;
+              hexInput.value = "";
+            }
+            applyLedPreview(dots, rgb, currentLedBrightness());
+            const generation = nextSettingGeneration(setting.id);
+            enqueueSettingUpdate(() => saveLedColor(setting, rgb, generation));
+          });
+          hexInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              hexInput.blur();
+            }
+          });
+        }
+
+        elements.resetLedColorsButton.addEventListener("click", () => {
+          enqueueSettingUpdate(() => resetLedColorsToDefault());
+        });
+
+        refreshAllLedPreviews();
+      }
+
+      function syncLedColorControl(setting, device = state.device) {
+        const control = ledColorControls.get(setting.id);
+        if (!control) return;
+        const baseEnabled = Boolean(device?.loaded && !device.applying && !device.restoring);
+        const supported = baseEnabled && isLedSettingSupported(device, setting);
+        const stored = storedLedSettingValue(device, setting) & 0xFFFFFF;
+        const isLit = stored > 0;
+        if (isLit) {
+          control.lastNonZeroHex = rgbNumberToHex(stored);
+          control.swatch.value = control.lastNonZeroHex;
+          control.hexInput.value = control.lastNonZeroHex;
+        } else {
+          control.swatch.value = control.lastNonZeroHex || setting.pickerFallback || "#FFFFFF";
+          control.hexInput.value = "";
+        }
+        control.enabled.checked = isLit;
+        control.enabled.disabled = !supported;
+        control.swatch.disabled = !supported;
+        control.hexInput.disabled = !supported;
+        applyLedPreview(control.dots, stored, currentLedBrightness(device));
+      }
+
+      function updateLedSettingsControls(device = state.device) {
+        const ledLayer = ledSettingsLayer(device);
+        const baseEnabled = Boolean(device?.loaded && !device.applying && !device.restoring);
+        const allLedSettings = [LED_BRIGHTNESS_SETTING, ...LED_COLOR_SETTINGS];
+        const allSupported = allLedSettings.every((item) => isLedSettingSupported(device, item));
+        const brightnessSupported = baseEnabled && isLedSettingSupported(device, LED_BRIGHTNESS_SETTING);
+        const storedBrightness = Math.max(0, Math.min(100, storedLedSettingValue(device, LED_BRIGHTNESS_SETTING)));
+        if (ledBrightnessInput && ledBrightnessOutput) {
+          ledBrightnessInput.disabled = !brightnessSupported;
+          ledBrightnessInput.value = String(storedBrightness);
+          ledBrightnessOutput.textContent = `${storedBrightness}%`;
+        }
+        for (const setting of LED_COLOR_SETTINGS) {
+          syncLedColorControl(setting, device);
+        }
+        elements.resetLedColorsButton.disabled = !(baseEnabled && allSupported);
+        if (device?.loaded && (!ledLayer || !allSupported)) {
+          const maxId = maxSupportedSettingId(device);
+          elements.ledSettingsStatus.textContent =
+            `接続中のファームウェアはLED配色設定に未対応です（レイヤー数: ${device.keymap?.layers.length ?? 0}、対応設定ID上限: ${maxId ?? "不明"}）。最新のファームウェアを書き込んでから接続してください。`;
+          elements.ledSettingsStatus.className = "status error";
+          elements.ledSettingsStatus.hidden = false;
+        } else {
+          elements.ledSettingsStatus.textContent = "";
+          elements.ledSettingsStatus.className = "status";
+          elements.ledSettingsStatus.hidden = true;
+        }
+      }
+
+      async function saveLedBrightness(value, generation) {
+        const device = state.device;
+        const layer = ledSettingsLayer(device);
+        const behaviorId = settingBehaviorId(device);
+        const syncIfLatest = () => {
+          if (settingChangeGeneration.get(LED_BRIGHTNESS_SETTING.id) === generation) {
+            updateLedSettingsControls(device);
+            renderLayerTabs();
+          }
+        };
+        if (!device?.loaded || !layer || device.applying || device.restoring || behaviorId === null ||
+            !isLedSettingSupported(device, LED_BRIGHTNESS_SETTING)) {
+          syncIfLatest();
+          return;
+        }
+        if (!Number.isSafeInteger(value) || value < 0 || value > 100) {
+          setSettingsStatus("明るさは 0〜100% の範囲で指定してください。", "error", "led");
+          syncIfLatest();
+          return;
+        }
+        try {
+          await writeDeviceLayerBinding(layer, LED_BRIGHTNESS_SETTING.storageIndex, {
+            behaviorId,
+            param1: LED_BRIGHTNESS_SETTING.id,
+            param2: value
+          });
+          syncIfLatest();
+          setSettingsStatus(`インジケータの明るさを ${value}% に変更しました。保存してください。`, "success", "led");
+        } catch (error) {
+          setSettingsStatus(`明るさを適用できませんでした: ${error.message}`, "error", "led");
+          syncIfLatest();
+        }
+      }
+
+      async function saveLedColor(setting, rgbValue, generation) {
+        const device = state.device;
+        const layer = ledSettingsLayer(device);
+        const behaviorId = settingBehaviorId(device);
+        const syncIfLatest = () => {
+          if (settingChangeGeneration.get(setting.id) === generation) {
+            syncLedColorControl(setting, device);
+            if (setting.group === "layer") renderLayerTabs();
+          }
+        };
+        if (!device?.loaded || !layer || device.applying || device.restoring || behaviorId === null ||
+            !isLedSettingSupported(device, setting)) {
+          syncIfLatest();
+          return;
+        }
+        if (!Number.isSafeInteger(rgbValue) || rgbValue < 0 || rgbValue > 0xFFFFFF) {
+          setSettingsStatus(`「${setting.label}」の色指定が不正です。`, "error", "led");
+          syncIfLatest();
+          return;
+        }
+        try {
+          await writeDeviceLayerBinding(layer, setting.storageIndex, {
+            behaviorId,
+            param1: setting.id,
+            param2: rgbValue
+          });
+          syncIfLatest();
+          const colorText = rgbValue > 0 ? rgbNumberToHex(rgbValue) : "消灯";
+          setSettingsStatus(`「${setting.label}」のLED色を ${colorText} に変更しました。保存してください。`, "success", "led");
+        } catch (error) {
+          setSettingsStatus(`LED色を適用できませんでした: ${error.message}`, "error", "led");
+          syncIfLatest();
+        }
+      }
+
+      async function resetLedColorsToDefault() {
+        const device = state.device;
+        const layer = ledSettingsLayer(device);
+        const behaviorId = settingBehaviorId(device);
+        if (!device?.loaded || !layer || device.applying || device.restoring || behaviorId === null) {
+          return;
+        }
+        const allLedSettings = [LED_BRIGHTNESS_SETTING, ...LED_COLOR_SETTINGS];
+        if (!allLedSettings.every((item) => isLedSettingSupported(device, item))) {
+          return;
+        }
+        elements.resetLedColorsButton.disabled = true;
+        try {
+          for (const setting of allLedSettings) {
+            const current = layer.bindings[setting.storageIndex];
+            const next = { behaviorId, param1: setting.id, param2: setting.defaultValue };
+            if (!current || current.behaviorId !== next.behaviorId ||
+                current.param1 !== next.param1 || current.param2 !== next.param2) {
+              await writeDeviceLayerBinding(layer, setting.storageIndex, next);
+            }
+          }
+          updateLedSettingsControls(device);
+          renderLayerTabs();
+          setSettingsStatus("LEDインジケータの配色と明るさを初期値に戻しました。保存してください。", "success", "led");
+        } catch (error) {
+          updateLedSettingsControls(device);
+          setSettingsStatus(`LED配色の初期化に失敗しました: ${error.message}`, "error", "led");
+        }
+      }
+
       function currentPointingSetting(id) {
         const setting = POINTING_SETTINGS.find((item) => item.id === id);
         const control = pointingSettingControls.get(id);
@@ -1659,6 +2236,10 @@
           elements.autoMouseSettingsStatus.textContent = message;
           elements.autoMouseSettingsStatus.className = `status ${kind}`.trim();
           elements.autoMouseSettingsStatus.hidden = !message;
+        } else if (target === "led") {
+          elements.ledSettingsStatus.textContent = message;
+          elements.ledSettingsStatus.className = `status ${kind}`.trim();
+          elements.ledSettingsStatus.hidden = !message;
         }
       }
 
@@ -1790,6 +2371,7 @@
             }
           }
         }
+        updateLedSettingsControls(device);
         updatePointingVisualization();
       }
 
@@ -1913,6 +2495,7 @@
       }
 
       buildPointingSettingsControls();
+      buildLedSettingsControls();
       updatePointingSettingsControls();
 
       async function closeSerialTransport(transport, notificationTask) {
@@ -2203,7 +2786,9 @@
             throw new Error(`レイヤー ${number} のキー数が${KEYS_PER_LAYER}個ではありません（${layers.get(number).length}個）。`);
           }
         }
-        if (layers.size !== LAYER_COUNT && layers.size !== DEVICE_LAYER_COUNT) {
+        if (layers.size !== LAYER_COUNT &&
+            layers.size !== LEGACY_DEVICE_LAYER_COUNT &&
+            layers.size !== DEVICE_LAYER_COUNT) {
           throw new Error("Tentalice のレイヤー数と一致しません。通常レイヤーを追加・削除したファイルは編集できません。");
         }
 
@@ -2735,12 +3320,25 @@
 
       function renderLayerTabs() {
         elements.layerTabs.replaceChildren();
-        const layers = state.device?.keymap?.layers ?? layerNumbers.map((number) => ({ name: `レイヤー ${number}` }));
+        const layers = (state.device?.keymap?.layers ?? layerNumbers.map((number) => ({ name: `レイヤー ${number}` })))
+          .slice(0, LAYER_COUNT);
+        const brightness = currentLedBrightness(state.device);
         for (const [number, layer] of layers.entries()) {
           const tab = document.createElement("button");
           tab.type = "button";
           tab.className = "layer-tab";
-          tab.textContent = layer.name || `レイヤー ${number}`;
+          const ledSetting = LED_COLOR_SETTINGS.find((item) => item.group === "layer" && item.layerIndex === number);
+          const colorValue = ledSetting ? (storedLedSettingValue(state.device, ledSetting) & 0xFFFFFF) : 0;
+          const dot = document.createElement("span");
+          dot.className = "layer-tab-dot";
+          dot.setAttribute("aria-hidden", "true");
+          if (colorValue > 0 && brightness > 0) {
+            dot.classList.add("lit");
+            dot.style.setProperty("--dot-color", rgbNumberToHex(colorValue));
+          }
+          const label = document.createElement("span");
+          label.textContent = layer.name || `レイヤー ${number}`;
+          tab.append(dot, label);
           tab.setAttribute("aria-pressed", String(state.activeLayer === number));
           tab.addEventListener("click", () => {
             state.activeLayer = number;
@@ -3232,7 +3830,8 @@
             keymap: { getKeymap: true }
           });
           const keymap = keymapResponse.keymap?.getKeymap;
-          if (!keymap || keymap.layers.length !== DEVICE_LAYER_COUNT) {
+          if (!keymap || (keymap.layers.length !== LEGACY_DEVICE_LAYER_COUNT &&
+              keymap.layers.length !== DEVICE_LAYER_COUNT)) {
             throw new Error(`Tentaliceの6レイヤーと設定保存レイヤーを取得できませんでした (${keymap?.layers.length ?? 0}レイヤー)。最新のStudio対応ファームウェアを確認してください。`);
           }
           for (const [index, layer] of keymap.layers.entries()) {
@@ -3273,7 +3872,7 @@
           renderLayerTabs();
           refreshCandidates();
           renderKeyboard();
-          setStatus(`${device.name} に接続しました。6レイヤーとトラックボール設定を読み込みました。`, "success");
+          setStatus(`${device.name} に接続しました。6レイヤーと各種設定を読み込みました。`, "success");
         } finally {
           device.loading = false;
         }
@@ -3290,8 +3889,10 @@
           throw new Error("Tentalice Studioキーマップバックアップ形式ではありません。");
         }
         if (!Array.isArray(backup.layers) ||
-            (backup.layers.length !== LAYER_COUNT && backup.layers.length !== DEVICE_LAYER_COUNT)) {
-          throw new Error(`バックアップのレイヤー数が${LAYER_COUNT}または${DEVICE_LAYER_COUNT}ではありません。`);
+            (backup.layers.length !== LAYER_COUNT &&
+             backup.layers.length !== LEGACY_DEVICE_LAYER_COUNT &&
+             backup.layers.length !== DEVICE_LAYER_COUNT)) {
+          throw new Error(`バックアップのレイヤー数が${LAYER_COUNT}〜${DEVICE_LAYER_COUNT}ではありません。`);
         }
         if (!Array.isArray(backup.behaviors)) {
           throw new Error("バックアップにビヘイビア情報がありません。");
@@ -3410,6 +4011,7 @@
           updatePointingSettingsControls();
           elements.disconnectButton.disabled = false;
           elements.filePicker.disabled = false;
+          renderLayerTabs();
           renderPalette();
           renderKeyboard();
         }
@@ -3708,6 +4310,11 @@
         const isKeymap = tabId === "keymap";
         elements.keymapTabPanel.hidden = !isKeymap;
         elements.pointingSettingsPanel.hidden = isKeymap;
+        if (elements.pointingSettingsHeading) {
+          elements.pointingSettingsHeading.textContent = tabId === "led"
+            ? "LEDインジケータ設定"
+            : "トラックボール設定";
+        }
         for (const panel of elements.pointingTabPanels) {
           panel.hidden = panel.dataset.pointingTab !== tabId;
         }
