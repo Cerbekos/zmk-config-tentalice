@@ -1955,12 +1955,7 @@
         if (!binding) return false;
         const behavior = device.behaviors.get(binding.behaviorId);
         if (!behavior) return false;
-        if (isMouseGestureBehavior(behavior)) return true;
-        if (!isMouseBehavior(behavior)) return false;
-        const behaviorName = normalizeBehaviorName([
-          behavior.displayName, behavior.name, behavior.label, behavior.behaviorName
-        ].filter(Boolean).join(" "));
-        return /button|click|mousekey|mkp/.test(behaviorName);
+        return isMouseGestureBehavior(behavior) || isMouseButtonBehavior(behavior);
       }
 
       function updateAutoMouseMaskControls(device = state.device) {
@@ -3176,11 +3171,12 @@
         const action = args.join(" ").toUpperCase();
         if (behavior === "mkp") {
           const buttons = {
-            MB1: "左ボタン", LCLK: "左ボタン",
-            MB2: "右ボタン", RCLK: "右ボタン",
-            MB3: "中ボタン", MCLK: "中ボタン",
+            MB1: "左クリック", LCLK: "左クリック",
+            MB2: "右クリック", RCLK: "右クリック",
+            MB3: "中クリック", MCLK: "中クリック",
             MB4: "戻る", MB5: "進む",
-            "1": "左ボタン", "2": "右ボタン", "4": "中ボタン"
+            "1": "左クリック", "2": "右クリック", "4": "中クリック",
+            "8": "戻る", "16": "進む"
           };
           return [buttons[action] || (action ? `マウスボタン ${action}` : "マウス"), "マウス"];
         }
@@ -3219,15 +3215,22 @@
         }
       }
 
+      function isMouseButtonBehavior(behavior) {
+        if (!behavior || isMouseGestureBehavior(behavior)) return false;
+        const names = [
+          behavior.displayName, behavior.name, behavior.label, behavior.behaviorName
+        ].filter(Boolean).join(" ");
+        return /mouse.?press|mouse.*(?:button|click|key|press)|button|click|mousekey|mkp/i.test(names);
+      }
+
       function deviceMouseActionLabel(behavior, value) {
         const behaviorName = normalizeBehaviorName([
           behavior.displayName, behavior.name, behavior.label, behavior.behaviorName
         ].filter(Boolean).join(" "));
-        const isButton = /button|click|mousekey|mkp/.test(behaviorName);
-        if (isButton) {
+        if (isMouseButtonBehavior(behavior)) {
           const buttonNames = [
-            [1, "左ボタン"], [2, "右ボタン"], [4, "中ボタン"],
-            [8, "戻るボタン"], [16, "進むボタン"]
+            [1, "左クリック"], [2, "右クリック"], [4, "中クリック"],
+            [8, "戻る"], [16, "進む"]
           ];
           const pressed = buttonNames
             .filter(([mask]) => (value & mask) !== 0)
@@ -3471,17 +3474,19 @@
       function keyPressBehavior() {
         const behaviors = [...(state.device?.behaviors.values() || [])];
         return behaviors.find((behavior) =>
+          !isMouseBehavior(behavior) &&
           (behavior.metadata || []).some((set) =>
             (set.param1 || []).some((description) => Boolean(description.hidUsage))
           )
-        ) || behaviors.find((behavior) => /key press/i.test(behavior.displayName));
+        ) || behaviors.find((behavior) => /^key\s*press$/i.test((behavior.displayName || "").trim()));
       }
 
       function isKeyPressBehavior(behavior) {
-        return Boolean(behavior && (
+        if (!behavior || isMouseBehavior(behavior)) return false;
+        return Boolean(
           behavior.id === keyPressBehavior()?.id ||
-          /key press/i.test(behavior.displayName)
-        ));
+          /^key\s*press$/i.test((behavior.displayName || "").trim())
+        );
       }
 
       function parameterFromExpression(behavior, parameter, expression) {
@@ -3506,7 +3511,7 @@
             MB4: 8, MB5: 16
           };
           const buttonMask = mouseButtonMasks[upper];
-          if (buttonMask !== undefined && /button|click|mousekey|mkp/i.test(behaviorNames)) {
+          if (buttonMask !== undefined && isMouseButtonBehavior(behavior)) {
             return buttonMask;
           }
           const packPointing = (x, y) => (((x & 0xffff) << 16) | (y & 0xffff)) >>> 0;
